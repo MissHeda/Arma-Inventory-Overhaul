@@ -79,6 +79,7 @@ The short version:
 | `compat_greenmag` | GreenMag Rework: its rounds, packs and belts dragged onto a magazine tile load it (drag target `ammoLoad`, `fnc_canLoad`, `fnc_load`); found by its functions, no dependency. |
 | `compat_tfar` | TFAR radios: channel and frequency at the mouse, "Open radio", "Use as active radio", long-range settings kept through moves. |
 | `compat_acre` | the same for ACRE2, and the dummy radio ACRE2 keeps in the radio slot fixed. |
+| `compat_mikeforce` | Mike Force (S.O.G. Prairie Fire's game mode): its eat, drink and medicine menu as rows of the right-click menu; found by the mission's config, no dependency. |
 
 `gui` requires `storage`, `locks` and `weight`; `arsenal` requires `ace_arsenal` and `setup`; `hotbar` and `magazines` require
 `gui`.
@@ -3332,6 +3333,46 @@ its own may hold more than its capacity there, or get more than its cells by tha
   "Living persons" settings: whole or only the backpack) and `aio_gui_fnc_personInReach [player, target, true]` (both on foot,
   `PERSON_KEEP`, ACE's `canInteractWith` with `isNotSwimming`). Statement: `aio_gui_fnc_openPerson [target]` a frame later
   (`CBA_fnc_execNextFrame`), exactly as the action menu's "Inventory" (`aio_gui_fnc_addPersonAction`), which stays.
+
+### compat_mikeforce (0.7.37)
+
+Mike Force is a mission (Savage-Game-Design/Mike-Force, read at commit 037d87e; forks copy its files), so there is no
+CfgPatches class to require: the addon always loads and `fnc_isLoaded` (the mission's `CfgItemInteractions` and
+`vn_mf_fnc_consume`) decides at postInit, on machines with a player.
+
+- **What Mike Force does without this mod.** Food, drinks and medicine are magazines (`vn_prop_food_*`, `vn_prop_drink_*`,
+  `vn_prop_med_*`) of 100 rounds. Its InventoryOpened handler spawns `vn_mf_fnc_armor_calc "init"`, which waits for display 602
+  and puts `LBDblClick` on the uniform, vest and backpack lists (IDC 633, 638, 619); the double click opens `vn_mf_fnc_ui_sub_menu`,
+  one button per entry of `CfgItemInteractions >> <class> >> interactActions[]` (mission class first, then the game config's;
+  `{text, code, condition = "true", mode = 0, fail code}`), plus the ammo repack rows of the class `AllAmmoSettings`. A button sets
+  uiNamespace `vn_mf_interacted_item` `[name, class, picture, value]` (by its "selectItem") and runs `_thisItem = '<class>';
+  _thisItemType = <type>;` + its code. `vn_mf_fnc_consume` reads only that uiNamespace variable, takes every magazine of the class
+  out of the player's three containers (`removeMagazines`), adds back the full ones and one remainder (`addMagazine`; empty ones
+  too for `removeonempty = 0`) or removes one (`removeMagazine`) for a `consume` not below the magazine's `count`, and sends
+  `"eatdrink"` to the server. Mode 0 shows a button only while its condition is true; mode 1 always, running the fail code while
+  the condition is true and the code otherwise (as written in fn_ui_sub_menu.sqf).
+- **Rows (`fnc_init`).** One `aio_gui_fnc_addMenuEntry` per entry, id `aio_mikeforce_<class>_<index>`, the entry's text (a
+  stringtable key, localized by `fnc_cbaOptions`), slots `UNIFORM_CONTAINER`, `VEST_CONTAINER`, `BACKPACK_CONTAINER`, not
+  consumed by the window, params `[class, code, condition, mode, fail code]` compiled once. Classes left out: `AllAmmoSettings`
+  (the window repacks itself) and those that are no CfgMagazines or CfgWeapons class (Mike Force's stat entries `snake_bite`,
+  `dirty_water`, `remove_attributes`). Items with rows get the double click `"menu"` (`aio_gui_fnc_setDoubleClick`), as their
+  double click opened Mike Force's menu; items with `disallowRepack = 1` lose the window's `"repack"` row
+  (`aio_gui_fnc_hideMenuEntry`).
+- **`fnc_menuShow`.** The window's unit is `player`, the item is exactly the row's class (CBA may offer an option to a child
+  class), then Mike Force's rule: mode 1 always, mode 0 the condition (`_thisItem`, `_thisItemType` set as there).
+- **`fnc_menuRun`.** `vn_mf_interacted_item` and the two locals as Mike Force's button sets them, the code chosen by mode as
+  there; around it the layout of the player's containers is noted (`aio_storage_fnc_onLoadoutGet`, "aio_layout") and written back
+  (`aio_storage_fnc_onLoadoutPlaces`, a frame later), so the re-added magazines - the remainder too - find their cells by kind,
+  as compat_antistasi does around Mag Repack; then `aio_storage_fnc_queueMigrate` and `aio_gui_fnc_requestRebuild`.
+- **The armor bars (`fnc_patchArmor`).** `vn_mf_fnc_armor_calc "init"` waits unguarded for display 602, which never opens here:
+  one scheduled script per inventory opening that never ended. Mike Force sets `allowFunctionsRecompile = 1`, so its mission
+  functions are not final; the function is replaced by `aio_compat_mikeforce_armorCalcWrapper`, which returns 0 for `"init"` and
+  calls Mike Force's own for every other case (its `"refresh"` already checks for 602). Checked every `MF_PATCH_EVERY` (2) s and
+  wrapped again if made anew; a mission whose functions are final (`isFinal`) keeps its own, with one RPT INFO. The armor bars
+  themselves are gone with the vanilla inventory.
+- **Not touched.** Drinking and eating from water and plants (hold actions), the arsenal food overlay (`fn_enable_arsenal_food_
+  drink_overlay`, on the vanilla arsenal's list 986 - see "Whose code the wrapper runs" in section 5 for S.O.G.'s arsenal), Mike
+  Force's Put handler (still the engine's).
 
 ## 8. Settings
 

@@ -60,6 +60,9 @@ its own under the primary, with its magazine and attachments - drag rifles on an
 with "Swap with primary" in the right-click menu, and that mod's own key switches to whatever you put there; it never shows as loot. With Better
 Inventory loaded, its handler for the vanilla inventory stays quiet. Works with GreenMag Rework: drag loose rounds, a pack or a
 belt onto a magazine in your gear and GreenMag loads it; its right-click entries are in the window's menu.
+Works with Mike Force (S.O.G. Prairie Fire's game mode, addon `compat_mikeforce`, no dependency - it does nothing outside
+Mike Force): Mike Force's Eat, Drink and Take medicine are in the right-click menu of the item in your uniform, vest or
+backpack, and a double click opens that menu, as in Mike Force.
 
 Works with Antistasi Ultimate (addons `compat_antistasi` and `compat_antistasi_arsenal`). They name none of Antistasi's
 addons as required, so Antistasi does not list them as "extenders" and shows no compatibility warning for them; without

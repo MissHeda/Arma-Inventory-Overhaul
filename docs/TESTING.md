@@ -320,6 +320,25 @@ Engine weight limit (0.7.35, `aio_storage_liftLoad`; built from the command desc
 - [ ] An AI placed in Eden and one spawned by Zeus: `maxLoad backpackContainer _unit` is `1e+006`.
 - [ ] Setting off in a running mission: the numbers are the config's again within a few seconds.
 
+Mike Force (0.7.37, `compat_mikeforce`; read from Mike Force's source, needs S.O.G. Prairie Fire and a Mike Force mission,
+not run in the game):
+
+- [ ] Outside Mike Force (the test scene): no `Mike Force:` line in the RPT, `call aio_compat_mikeforce_fnc_isLoaded` is false,
+      no new rows in any right-click menu.
+- [ ] Mike Force: the RPT has `Mike Force: <n> rows of its item menu on <m> items` (n, m above 0). In the debug console
+      `vn_mf_fnc_armor_calc isEqualTo aio_compat_mikeforce_armorCalcWrapper` is true.
+- [ ] Take a canteen (`player addMagazine "vn_prop_drink_01"`) and a ration (`player addMagazine "vn_prop_food_meal_01"`), open
+      the inventory: right-click the canteen in the vest - "Drink" is there, no "Repack"; click it. Thirst rises (Mike Force's HUD),
+      the canteen shows 66 of 100 on the same cell. Twice more: 32, then an empty canteen (`removeonempty = 0`) on its cell.
+      The ration: "Eat", hunger rises, the remainder stays on its cell. A double click on either opens the right-click menu.
+- [ ] Antivenom / dysentery pills: "Take medicine", the poison / diarrhea attribute goes.
+- [ ] The same items in a crate or on the ground: no Mike Force row there (Mike Force's consume only works on your own gear).
+- [ ] Two canteens, one at 66, one full, in different containers: Drink - both stay on their cells (a total of 132 is re-added as
+      100 + 32; the RPT has no `Error`, nothing lands on the ground).
+- [ ] Open and close the inventory 20 times, then in the debug console `count (diag_activeSQFScripts select {(_x select 0) find "armor" >= 0})`
+      (or the whole list): no growing number of Mike Force armor scripts.
+- [ ] Multiplayer on a dedicated Mike Force server: the same on a client; the server's stats change (the `eatdrink` call).
+
 - [ ] Config keys (a test addon with `aio_grid = "1x3+5x7+1x3"` on a vest and a backpack class, `aio_size = "xx/x-"`,
       `aio_stack`, `aio_weight = 0.5`, `aio_name` on a few items): the window shows the compartments, the L, the stack,
       the weight in kg and the name; a subclass that sets nothing has the same; `aio_grid = ""` on a subclass takes it back;
