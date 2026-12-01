@@ -304,7 +304,13 @@ command descriptions, not run in the game):
 
 ## E. Other
 
-Engine weight limit (0.7.35, `aio_storage_liftLoad`; built from the command descriptions, not run in the game):
+Engine weight limit (0.7.35, `aio_storage_liftLoad`). Run in the game on 0.7.38, single player with CBA and ACE
+(2026-12-01, a scripted scene): limits `1e+006` after the start, after a new backpack and a new vest (0.3 s) and on a new AI;
+with the setting off the config's limits come back and, over the config load, `canAdd`, `CBA_fnc_canAddItem` and
+`ace_common_fnc_addToInventory` refuse (ACE puts the item into a pile - the reported bug); with it on they accept, `addItem`
+adds, and nothing was lost or copied ten seconds later; a loadout of six satchels in a Carryall arrived whole, once, also when
+set twice. A plain `unit canAdd class` was false at a total load of 1139 and true at 869. Not run: multiplayer (a client on
+a dedicated server, a player who joins later), ACE Arsenal, a respawn.
 
 - [ ] Debug console, local: `[maxLoad uniformContainer player, maxLoad vestContainer player, maxLoad backpackContainer player]`
       gives `[1e+006, 1e+006, 1e+006]` a few seconds after the start; again after a new vest (dragged on, by `addVest`), after a

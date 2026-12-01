@@ -70,6 +70,8 @@ workshop = [
 ]
 mission = "AIO_Ravage.VR"
 
+# The test scenes named below are kept local and are not part of the repository.
+#
 # A test scene for the inventory (.hemtt/missions/AIO_Test.VR): a soldier with full gear, a crate, an
 # ACE Arsenal box, a vehicle, a body and things on the ground. Opens in Eden - play it from there.
 #

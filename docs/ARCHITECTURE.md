@@ -956,7 +956,7 @@ a free cell, the next container, for the player the ground).
   `CfgInventoryGlobalVariable >> maxSoldierLoad` (1000), which is config and stays: a unit over that is still refused by a
   script that asks that way (ACE passes `true` for `ignoreSoldierMaxLoad`, CBA asks the containers). Crates and vehicles
   keep their limit. A mission's own `setMaxLoad` on a worn container is overwritten, and the config's is what comes back.
-  Other mods that show `loadUniform` and its relatives show an empty container. Not run in the game.
+  Other mods that show `loadUniform` and its relatives show an empty container. Run in the game in single player only (docs/TESTING.md, section E); multiplayer is not.
 
 ### Equipment (`fnc_getEquipment`, slots, putting on and off)
 
