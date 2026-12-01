@@ -36,6 +36,22 @@
     true
 ] call EFUNC(main,addSetting);
 
+// The same for everyone, and the server's to carry out (setMaxLoad): the engine's weight limit is taken off every
+// uniform, vest and backpack that is worn, so the engine's canAdd and addItem - and with them ACE's and other mods'
+// pick-ups - no longer stop at a container's mass while its cells have room (fnc_liftLoad, fnc_liftLoadRun). Off:
+// the limits are put back as the units are looked at again; here at once for every unit local to this machine.
+[
+    QGVAR(liftLoad),
+    "CHECKBOX",
+    [LLSTRING(Setting_LiftLoad), LLSTRING(Setting_LiftLoad_Desc)],
+    true,
+    {
+        {
+            [_x] call FUNC(liftLoad);
+        } forEach (allUnits select {local _x});
+    }
+] call EFUNC(main,addSetting);
+
 // The same for everyone: an AI's loadout (a mission's, Zeus's, one set in ACE Arsenal) is never thinned out. What
 // lies on no cell first goes to any other of the unit's containers with room - both ways (op "migrate" with
 // "wide", fnc_requestMigrate) - and what fits none stays in its inventory as surplus: ACE Arsenal on an AI

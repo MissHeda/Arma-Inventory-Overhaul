@@ -63,6 +63,12 @@ starting like that.
 Example: B_Carryall_cbr:6x4+2x3,
 USP_AssaultBackpack*:6x5</English>
         </Key>
+        <Key ID="STR_aio_storage_Setting_LiftLoad">
+            <English>Cells decide, not weight</English>
+        </Key>
+        <Key ID="STR_aio_storage_Setting_LiftLoad_Desc">
+            <English>The game's weight limit of uniforms, vests and backpacks is off,\nso pick-ups of ACE and other mods work while the grid has room.\nOff: they stop at the weight limit, as in the vanilla game.</English>
+        </Key>
         <Key ID="STR_aio_storage_Setting_Migrate">
             <English>Move overfull items on</English>
         </Key>

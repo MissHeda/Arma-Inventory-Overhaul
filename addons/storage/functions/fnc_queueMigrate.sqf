@@ -36,6 +36,10 @@ params [
 
 if (is3DEN || {isNull _unit} || {!local _unit} || {!(_unit isKindOf "CAManBase")}) exitWith {};
 
+// Every trigger that notes a unit may be a new uniform, vest or backpack: its engine weight limit is taken off
+// (fnc_liftLoad), so the engine's canAdd and addItem follow the grid's room, not the container's mass.
+[_unit] call FUNC(liftLoad);
+
 private _at = diag_tickTime + _delay;
 private _index = GVAR(migrateDue) findIf {(_x select 0) isEqualTo _unit};
 

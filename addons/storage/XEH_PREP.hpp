@@ -139,6 +139,8 @@ PREP(unitTargets);
 // with room - asked for when its cargo changed, carried out by the unit's authority (op "migrate")
 PREP(requestMigrate);
 PREP(queueMigrate);
+PREP(liftLoad);
+PREP(liftLoadRun);
 PREP(tickMigrate);
 PREP(wornHeld);
 PREP(migratePasses);

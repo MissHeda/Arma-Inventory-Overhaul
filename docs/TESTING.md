@@ -286,6 +286,22 @@ A client can see them and cannot change them.
 
 ## E. Other
 
+Engine weight limit (0.7.35, `aio_storage_liftLoad`; built from the command descriptions, not run in the game):
+
+- [ ] Debug console, local: `[maxLoad uniformContainer player, maxLoad vestContainer player, maxLoad backpackContainer player]`
+      gives `[1e+006, 1e+006, 1e+006]` a few seconds after the start; again after a new vest (dragged on, by `addVest`), after a
+      respawn and after closing ACE Arsenal. No WARNING "The weight limit of ... did not change" in the RPT.
+- [ ] Fill the backpack by the grid until `loadAbs backpackContainer player` is above its config load, cells still free:
+      `player canAdd ["FirstAidKit", 1, true]` is true, `[player, "FirstAidKit"] call ace_common_fnc_addToInventory` returns
+      `[true, ...]` and the kit is in the grid. With the setting off (and a new backpack) both say no, as before.
+- [ ] Grid full: the same call adds the kit and it is put on the ground with the hint a moment later; nothing is lost.
+- [ ] A saved loadout with more than a container's config load (two demolition charges in a Carryall, issue #69) loads whole,
+      once: nothing missing, no second radio.
+- [ ] ACE Arsenal: swap to a smaller vest (issue #70) keeps the contents; the load bar of the open container moves with its fill.
+- [ ] A client on a dedicated server: the three numbers above on the client, and for a player who joins later.
+- [ ] An AI placed in Eden and one spawned by Zeus: `maxLoad backpackContainer _unit` is `1e+006`.
+- [ ] Setting off in a running mission: the numbers are the config's again within a few seconds.
+
 - [ ] Config keys (a test addon with `aio_grid = "1x3+5x7+1x3"` on a vest and a backpack class, `aio_size = "xx/x-"`,
       `aio_stack`, `aio_weight = 0.5`, `aio_name` on a few items): the window shows the compartments, the L, the stack,
       the weight in kg and the name; a subclass that sets nothing has the same; `aio_grid = ""` on a subclass takes it back;

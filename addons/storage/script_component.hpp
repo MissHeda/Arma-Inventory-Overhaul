@@ -65,6 +65,15 @@
 #define MIGRATE_TRIES 3
 #define MIGRATE_WAIT 1
 
+// The engine's weight limit off a unit's uniform, vest and backpack (fnc_liftLoad, fnc_liftLoadRun; the setting
+// aio_storage_liftLoad). LIFTED_LOAD is the maximum load such a container gets - far above anything a person
+// carries, and how a lifted container is told from one with its config's load. A container is asked for at most
+// LIFT_TRIES times, LIFT_RETRY seconds apart; the player's own are looked at every LIFT_WATCH seconds.
+#define LIFTED_LOAD 1000000
+#define LIFT_RETRY 3
+#define LIFT_TRIES 4
+#define LIFT_WATCH 2
+
 // How long after a worn container was swapped for another the unit's surplus is left alone, in seconds
 // (fnc_wornHeld): only the changed container gets a fresh layout, the others keep their cells.
 #define SWAP_HOLD 60

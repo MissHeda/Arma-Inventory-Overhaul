@@ -36,6 +36,18 @@ All notable changes to Enhanced Inventory. The format follows [Keep a Changelog]
 - Antistasi Ultimate no longer warns at mission start that this mod is an incompatible extender: the Antistasi addons
   name none of its addons as required any more and do nothing without it.
 
+### Fixed
+
+- Picking something up through ACE or another mod (a placed jammer, a cable, anything a mod hands over with ACE's
+  `ace_common_fnc_addToInventory` or the game's `canAdd` / `addItem`) did not arrive in the inventory although the grid had
+  room: the game counted the container's weight limit, which the grid does not. New server setting "Cells decide, not
+  weight" (`aio_storage_liftLoad`, on): the game's weight limit of every worn uniform, vest and backpack is taken off, so
+  the game's own commands work for every mod without a compat. What the grid has no cell for goes to another container
+  or onto the ground, as before. A plain `canAdd` still counts the soldier's total load (the game's 1000 mass); ACE and
+  CBA ask without it.
+- ACE Arsenal's and the Virtual Arsenal's load bar of the open container shows the load against the container's own
+  limit again.
+
 ## 0.7.33 - beta
 
 ### Fixed

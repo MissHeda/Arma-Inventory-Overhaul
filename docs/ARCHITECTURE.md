@@ -910,7 +910,9 @@ Never copied, never lost.
     machine and the ground put is the existing op `putGround` on the server through the hub, like every drop.
 - **Adds of the engine that a script made after a check.** A script that asks `canAdd` and then `addMagazine`, or takes an item out
   of a pile and adds it, depends on the engine's load limit, which the grid does not follow: an add the engine refuses is lost
-  where nothing can see it (no event, no return value). What this mod can see is only what it does itself: `aio_storage_fnc_addToUnit`
+  where nothing can see it (no event, no return value). Since 0.7.35 that limit is taken off worn containers (section "The
+  engine's weight limit" below), so this is left only with the setting off, for a unit over the soldier's total load asked by a
+  plain `canAdd`, and for a magazine the engine loads into an empty weapon. What this mod can see is only what it does itself: `aio_storage_fnc_addToUnit`
   (above) is the replacement for such scripts, AIME's one-click pick-up goes through the grid instead (`fnc_moveEntry`, section 7, compat_aime), and the engine's
   own `Take` from one of our scripted piles that empties it deletes the pile (`GroundWeaponHolder_Scripted`, never deleted by the
   engine - the `Take` handler in postInit asks `fnc_pruneScriptedPile`, on the pile's machine through `aio_storage_prunePile`). A
@@ -920,6 +922,40 @@ Never copied, never lost.
   noted beforehand as lying in a blocked container (`fnc_useTrack`) or on the token of a reload this mod asked for, and a magazine
   that was never in a container has neither; `fnc_reloadTidy` runs only with a token, `fnc_noteHandLoad` and `fnc_weaponPart` only
   from the window's own loads.
+
+### The engine's weight limit (`fnc_liftLoad`, `fnc_liftLoadRun`; 0.7.35)
+
+Every engine command that adds to a person asks the container's mass first: `canAdd`, `canAddItemToUniform` / `Vest` /
+`Backpack`, `addItem`, `addMagazine`, the `Take` actions, and what is built on them (`ace_common_fnc_addToInventory`,
+`CBA_fnc_canAddItem`, any mod's pick-up or dismantle action). A container the cells still have room in can be over its config
+`maximumLoad`, so those refused: ACE put the thing into a pile beside the player, a plain `addItem` lost it. No SQF command
+can be replaced, but the limit they ask is the container object's and can be set: `setMaxLoad` (2.08, server only, kept for
+JIP). With the server setting `aio_storage_liftLoad` on (default), every worn uniform, vest and backpack gets `LIFTED_LOAD`
+(1 000 000), so the engine never refuses for mass, and what it adds is the grid's to place like any engine add (Surplus above:
+a free cell, the next container, for the player the ground).
+
+- **Who asks** (`fnc_liftLoad [unit]`, where the unit is local): a container with `0 < maxLoad < LIFTED_LOAD` is due. Called by
+  `fnc_queueMigrate` (so by every trigger of the surplus: `Take`, `Put`, `InventoryClosed`, the player's `loadout` and `unit`
+  events, a loadout set, a changed rule set), by `InitPost` of `CAManBase` (retroactive, so units placed before postInit too) and
+  for the player every `LIFT_WATCH` 2 s. A new uniform, vest or backpack is a new object with its config's load. On the server
+  it calls `fnc_liftLoadRun` at once, else the server event `aio_storage_liftLoadRun [unit]`. A container is asked for at most
+  `LIFT_TRIES` 4 times, `LIFT_RETRY` 3 s apart (noted on the container, local: `aio_storage_liftAsked`), with one RPT WARNING at
+  the last. Not in Eden, not for the unit an arsenal open on this machine is dressing (`ARSENAL_OPEN`): its picks give new containers each time
+  and its adds and take-backs stay on the path they had.
+- **Who sets** (`fnc_liftLoadRun [unit]`, server): reads the unit's three containers itself and its own setting, never the
+  asker's word. A container with `maxLoad` 0 (ACE's Telescopic Ladder) is left alone. Setting off: a lifted container goes back to
+  its config load (`fnc_getMaxLoad`); the setting's script asks for every unit local to the machine.
+- **What reads the config instead of the engine.** The grid never read the engine's value (`fnc_getMaxLoad` is the config).
+  `fnc_topUpLoadout` measures a lifted container by its config load, because a loadout's containers are new and were filled
+  against that; `fnc_onLoadoutSet` tops up before it notes the unit, and a container found lifted in that very pass (the same
+  object survived the loadout) was filled without a limit and is skipped (`aio_storage_filledLifted`). `aio_arsenal_fnc_syncAce`
+  draws the arsenals' load bar from `loadAbs` and the config load: `loadUniform` / `loadVest` / `loadBackpack` are near 0 on
+  a lifted container.
+- **Limits.** `unit canAdd class` and `unit canAdd [class, n]` also count the soldier's total load against
+  `CfgInventoryGlobalVariable >> maxSoldierLoad` (1000), which is config and stays: a unit over that is still refused by a
+  script that asks that way (ACE passes `true` for `ignoreSoldierMaxLoad`, CBA asks the containers). Crates and vehicles
+  keep their limit. A mission's own `setMaxLoad` on a worn container is overwritten, and the config's is what comes back.
+  Other mods that show `loadUniform` and its relatives show an empty container. Not run in the game.
 
 ### Equipment (`fnc_getEquipment`, slots, putting on and off)
 
@@ -3325,6 +3361,7 @@ out of them (kept once the scenario is saved). The wizard's Import still reads a
 | `aio_items_stackSmall` | SLIDER 1 to 50 | global (hidden) | 10 | `@item_small`'s stack, only when moved off 10 - in CBA's menu (Grids) |
 | `aio_main_settingsInfo` | LIST, one choice | global | 0 | the Server page's first row: "Also in the setup wizard (recommended)", both stay in sync; read by nothing |
 | `aio_items_sizeTable`, `aio_items_stackTable` | EDITBOX | global | "" | older tables, `class:WxH` / `class:N`; win over the text |
+| `aio_storage_liftLoad` | CHECKBOX | global | on | "Cells decide, not weight": the engine's weight limit of worn uniforms, vests and backpacks is taken off (`setMaxLoad` on the server), so `canAdd`, `addItem` and other mods' pick-ups follow the grid's room (section 3, The engine's weight limit); off: put back to the config's |
 | `aio_storage_migrate` | CHECKBOX | global | on | "Move overfull items on": move a unit's surplus (overflow) on to its next container with room, and put the player's own on the ground when nothing has room (section 3, Surplus); off: nothing moves |
 | `aio_storage_containerTable` | EDITBOX | global | "" | `class:N` or `class:WxH+WxH`; wins over the text |
 | `aio_storage_nearbyRange` | SLIDER 1 to 5 | global | 3 | m, how far crates and piles count as nearby |

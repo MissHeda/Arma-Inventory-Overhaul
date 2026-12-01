@@ -17,6 +17,7 @@
  * Arguments:
  * 0: Unit <OBJECT>
  * 1: The loadout, as getUnitLoadout gives it <ARRAY>
+ * 2: Called in the very frame the loadout was set, before anything could change the new containers <BOOL> (default: false)
  *
  * Return Value:
  * How many things were added <NUMBER>
@@ -27,7 +28,7 @@
  * Public: No
  */
 
-params [["_unit", objNull, [objNull]], ["_loadout", [], [[]]]];
+params [["_unit", objNull, [objNull]], ["_loadout", [], [[]]], ["_fresh", false, [false]]];
 
 if (isNull _unit || {!local _unit} || {count _loadout < 6}) exitWith {0};
 
@@ -92,7 +93,26 @@ private _readList = {
         // renamed item (an EFAK kit or a radio gets a new instance class when it is made again), which must not be added a
         // second time. Asked per thing, by its own mass against the room left - not "nine tenths full": a heavy thing (a
         // demolition charge) is turned down with more than a tenth of the load still free (NandoPBR, Discord 2026-11-07).
+        //
+        // The load the engine filled against is the container's as the loadout made it: a loadout gives the unit new
+        // containers, which carry their config's load until fnc_liftLoad took the limit off - which may have happened by
+        // now, so a lifted container is measured by its config. One that was lifted already when the loadout was set (seen
+        // in the pass right after it: the same object kept its contents' room) was filled without a limit and misses
+        // nothing; it is marked, so the pass a frame later leaves it alone too.
         private _maxLoad = maxLoad _container;
+        private _unlimited = _container getVariable [QGVAR(filledLifted), -1];
+
+        if (_maxLoad >= LIFTED_LOAD) then {
+            if (_fresh) then {
+                _unlimited = diag_frameNo;
+                _container setVariable [QGVAR(filledLifted), _unlimited];
+            };
+
+            _maxLoad = [_container] call FUNC(getMaxLoad);
+        };
+
+        if (_unlimited >= 0 && {diag_frameNo - _unlimited <= 2}) then {continue};
+
         private _room = _maxLoad - (loadAbs _container);
         private _have = [(_now param [_index, [], [[]]]) param [1, [], [[]]]] call _readList;
         private _need = [_wanted param [1, [], [[]]]] call _readList;

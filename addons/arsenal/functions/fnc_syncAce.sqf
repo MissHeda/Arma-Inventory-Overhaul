@@ -97,11 +97,16 @@ for "_row" from 0 to ((lnbSize _list) select 0) - 1 do {
     };
 };
 
-private _load = switch (_id) do {
-    case "uniform": {loadUniform _center};
-    case "vest": {loadVest _center};
-    default {loadBackpack _center};
+// The bar by the config's load, not the engine's loadUniform / loadVest / loadBackpack: those divide by the
+// container's maximum load, which aio_storage_fnc_liftLoad raises far beyond it - the bar would stay empty.
+private _container = switch (_id) do {
+    case "uniform": {uniformContainer _center};
+    case "vest": {vestContainer _center};
+    default {backpackContainer _center};
 };
+
+private _maxLoad = [_container] call EFUNC(storage,getMaxLoad);
+private _load = [0, ((loadAbs _container) / (_maxLoad max 1)) min 1] select (_maxLoad > 0);
 
 (_display displayCtrl ([ARSENAL_IDC_LOAD, BI_IDC_LOAD] select _bi)) progressSetPosition _load;
 

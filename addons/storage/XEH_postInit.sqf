@@ -34,6 +34,19 @@
 // A pile of ours that the engine's own Take emptied (fnc_pruneScriptedPile), asked of the machine it is local on.
 [QGVAR(prunePile), {_this call FUNC(pruneScriptedPile)}] call CBA_fnc_addEventHandler;
 
+// The engine's weight limit off the uniform, vest and backpack (fnc_liftLoad): every unit local here once it
+// exists - those placed before this ran too - and again whenever it is noted for the surplus (fnc_queueMigrate).
+// The server sets it, for whoever asks (fnc_liftLoadRun).
+if (isServer) then {
+    [QGVAR(liftLoadRun), {_this call FUNC(liftLoadRun)}] call CBA_fnc_addEventHandler;
+};
+
+["CAManBase", "InitPost", {
+    params [["_unit", objNull, [objNull]]];
+
+    [_unit] call FUNC(liftLoad);
+}, true, [], true] call CBA_fnc_addClassEventHandler;
+
 // Queued phases, held phases and re-sends.
 [{call FUNC(tick)}, 0] call CBA_fnc_addPerFrameHandler;
 
@@ -247,6 +260,10 @@ if (hasInterface) then {
             };
         }] call CBA_fnc_addClassEventHandler;
     } forEach ["Take", "InventoryClosed"];
+
+    // The player's own containers, looked at every LIFT_WATCH seconds for a new one whose engine weight limit is
+    // still on (fnc_liftLoad): the net under the triggers - a uniform a script put on, the arsenal closed.
+    [{[missionNamespace getVariable ["ACE_player", player]] call FUNC(liftLoad)}, LIFT_WATCH] call CBA_fnc_addPerFrameHandler;
 
     // A changed rule set may have shrunk a grid under what it holds. Raised on every machine once it has
     // the new rules.

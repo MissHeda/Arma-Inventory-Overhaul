@@ -39,6 +39,27 @@ params [["_unit", objNull, [objNull]], ["_loadout", [], [[]]], ["_extended", cre
 
 if (isNull _unit) exitWith {};
 
+// The engine stops filling a container at its maximumLoad, which this mod's grid does not: whatever the loadout
+// meant to hold beyond that is added now (fnc_topUpLoadout), before the places below are written so they find
+// it. Where the unit is local; otherwise its machine does it, a frame later when the containers have arrived.
+// Before the unit is noted below: noting it takes the engine weight limit off its containers (fnc_liftLoad), and the
+// top-up has to see the new containers as the engine filled them.
+if (local _unit) then {
+    [_unit, _loadout, true] call FUNC(topUpLoadout);
+
+    [{
+        [_this select 0, _this select 1] call FUNC(topUpLoadout);
+    }, [_unit, _loadout]] call FUNC(nextFrame);
+
+    // The player's overflow is swept only after the top-up above, its second pass a frame later and the places
+    // below are in: nothing is put on the ground that the loadout meant to hold (fnc_requestSweep).
+    if (hasInterface && {_unit isEqualTo player}) then {
+        [SWEEP_LOADOUT_DELAY, true, true] call FUNC(queueSweep);
+    };
+} else {
+    [QGVAR(topUpLoadout), [_unit, _loadout], _unit] call CBA_fnc_targetEvent;
+};
+
 // Whatever the loadout brought beyond the grid - a loadout ignores our cells, with or without places in it -
 // moves on to the unit's next container with room (fnc_opMigrate), a moment after the places below are in.
 // The unit's own machine looks: told by an event when the loadout was set somewhere else.
@@ -56,25 +77,6 @@ if (!is3DEN) then {
     } else {
         [QGVAR(migrateUnit), [_unit], _unit] call CBA_fnc_targetEvent;
     };
-};
-
-// The engine stops filling a container at its maximumLoad, which this mod's grid does not: whatever the loadout
-// meant to hold beyond that is added now (fnc_topUpLoadout), before the places below are written so they find
-// it. Where the unit is local; otherwise its machine does it, a frame later when the containers have arrived.
-if (local _unit) then {
-    [_unit, _loadout] call FUNC(topUpLoadout);
-
-    [{
-        [_this select 0, _this select 1] call FUNC(topUpLoadout);
-    }, [_unit, _loadout]] call FUNC(nextFrame);
-
-    // The player's overflow is swept only after the top-up above, its second pass a frame later and the places
-    // below are in: nothing is put on the ground that the loadout meant to hold (fnc_requestSweep).
-    if (hasInterface && {_unit isEqualTo player}) then {
-        [SWEEP_LOADOUT_DELAY, true, true] call FUNC(queueSweep);
-    };
-} else {
-    [QGVAR(topUpLoadout), [_unit, _loadout], _unit] call CBA_fnc_targetEvent;
 };
 
 // The weapon on the back the loadout carries (fnc_onLoadoutGet): put on, or the back left empty when it was saved
