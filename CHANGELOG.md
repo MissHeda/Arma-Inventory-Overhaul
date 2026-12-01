@@ -47,6 +47,11 @@ All notable changes to Enhanced Inventory. The format follows [Keep a Changelog]
   CBA ask without it.
 - ACE Arsenal's and the Virtual Arsenal's load bar of the open container shows the load against the container's own
   limit again.
+- S.O.G. Prairie Fire: the Virtual Arsenal's right column was greyed out and took no clicks, the sort box too, and the
+  insignia tabs lay over it - in every "vanilla arsenal" setting. The mod's wrapper of the vanilla arsenal ran BI's own
+  code in place of S.O.G.'s, which manages those tabs. It now runs the arsenal code another mod put there before it,
+  found in that mod's own config at the start (the RPT says which). Should it not be found, the extra tabs are hidden so
+  that the right column works, and a compat addon can name the file (`aio_wraps`, see the README).
 
 ## 0.7.33 - beta
 

@@ -323,6 +323,10 @@ The full grammar and which answer wins are in [docs/ARCHITECTURE.md](docs/ARCHIT
   An arsenal on the vanilla window with a stock of its own is never sent to ACE or blocked: Antistasi's JNA arsenal keeps
   its window with the grid panel, counted against its stock (`compat_antistasi_arsenal`). Other such arsenals can do the
   same with `aio_arsenal_fnc_registerPool` (see its header).
+  A mod that replaces the vanilla arsenal's function itself (S.O.G. Prairie Fire) keeps its own: the mod's wrapper of
+  `BIS_fnc_arsenal` runs that mod's file instead of BI's, found in the other mod's config at the start (the RPT names it,
+  `BIS_fnc_arsenal: ... replaces it with ...`). Where it cannot be found, a compat addon loaded after both names it in
+  the same class: `class CfgFunctions { class A3_Bootcamp { class Inventory { class arsenal { aio_wraps = "\path\fn_arsenal.sqf"; }; }; }; };`
 - **Magazines:** a partly filled magazine dropped on another of the same kind is repacked with ACE's Magazine
   Repack, in the window (a click or Escape stops it, what was moved stays moved), and "Repack all" in a
   magazine's menu repacks every one of its kind in your gear. Both magazines have to lie in your own gear or in

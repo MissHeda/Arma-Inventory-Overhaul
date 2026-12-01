@@ -243,6 +243,24 @@ A client can see them and cannot change them.
 - [ ] Vanilla Virtual Arsenal: setting ace / block / vanilla; Zeus and Eden.
 - [ ] Eden's ACE Arsenal: the panel and drag on the clone.
 
+Another mod's `BIS_fnc_arsenal` (0.7.36, `fnc_biChain`; written from BI's initFunctions and fn_arsenal.sqf and the
+command descriptions, not run in the game):
+
+- [ ] Without S.O.G.: the RPT has no `BIS_fnc_arsenal:` line (or only `adds to its entry` for a mod that sets no file);
+      `uiNamespace getVariable "aio_arsenal_biChainFile"` is `""`, `uiNamespace getVariable "aio_arsenal_biLost"` false. The
+      vanilla arsenal opens and works in "vanilla", "grid", "ace" and "block" as before (Preload, a crate's "Arsenal" action,
+      the right column's "+"/"-", sort, Export/Import).
+- [ ] With S.O.G. Prairie Fire (needs the CDLC): first in the debug console
+      `copyToClipboard str [getText (configFile >> "CfgFunctions" >> "A3_Bootcamp" >> "Inventory" >> "arsenal" >> "file"), configSourceAddonList (configFile >> "CfgFunctions" >> "A3_Bootcamp" >> "Inventory" >> "arsenal"), uiNamespace getVariable ["aio_arsenal_biChainFile", "?"], uiNamespace getVariable ["aio_arsenal_biLost", "?"]]`
+      and send the result. Expected: the file is this mod's `fnc_biArsenal.inc.sqf`, S.O.G.'s addon is in the list, and the
+      chain file is S.O.G.'s path; the RPT has `BIS_fnc_arsenal: <addon> replaces it with <path>` and `the wrapper hands on to`.
+- [ ] With S.O.G., setting "vanilla": open the Virtual Arsenal - the right column takes clicks, the sort combo opens, the
+      insignia tabs work as without this mod. The same with "grid" (the grid panel beside the list) and with "ace" (ACE Arsenal
+      opens instead).
+- [ ] With S.O.G., if the chain file is `""` and `biLost` true (S.O.G.'s config not readable): the RPT WARNING names the
+      addon; the right column takes clicks, the insignia tabs are gone (RPT `controls of another mod's lost arsenal hidden`).
+      Then the path for `aio_wraps` is needed - send the RPT and the first line's result.
+
 ## D. Setup wizard
 
 - [ ] Opens from ESC > Options, the cog in the inventory, Eden's Tools menu; every button works in Eden.

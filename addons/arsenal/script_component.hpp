@@ -63,5 +63,10 @@
 #define BI_TAB_BACKPACK 5
 #define BI_CARGO_TABS [21, 22, 23, 24, 26]
 
+// Controls another mod's arsenal adds beyond BI's 27 tab types (fnc_biHideStray): the tab types, and BI's IDC bases they
+// are added to (IDC_RSCDISPLAYARSENAL_SORT, _ICONBACKGROUND, _LISTDISABLED, _ICON, _TAB, _LIST).
+#define BI_STRAY_TYPES [27, 28, 29]
+#define BI_STRAY_BASES [800, 830, 860, 900, 930, 960]
+
 // How often the panel looks for what the vanilla arsenal changed, in frames (fnc_biWatch).
 #define BI_WATCH_FRAMES 3

@@ -31,6 +31,10 @@
 [missionNamespace, "arsenalOpened", {
     params [["_opened", displayNull, [displayNull]]];
 
+    // Another mod's arsenal this addon's wrapper replaced and could not hand on to (fnc_biChain): its extra tabs, which
+    // BI's code does not manage, are hidden, so that BI's right column takes clicks - in the editor too.
+    [_opened] call FUNC(biHideStray);
+
     if (!hasInterface || {is3DEN}) exitWith {};
 
     // Its start has just put every container on anew from class names (its "ListSelectCurrent" picks the worn

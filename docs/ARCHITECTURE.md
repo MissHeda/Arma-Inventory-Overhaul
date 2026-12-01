@@ -2601,6 +2601,31 @@ never blocked. `fnc_biSafetyNet` (an `arsenalOpened` handler) closes a vanilla d
 frame later with exit code 2, and opens ours or blocks. In the inventory, `fnc_isArsenalBox` (ACE's `virtualItems`, or a BI box)
 makes a box never searched and gives it "Open Arsenal" (`fnc_canOpen`, `fnc_open`).
 
+**Whose code the wrapper runs (`fnc_biChain`, 0.7.36).** BI's function library compiles one file per function from the
+merged config, so of two addons that set `A3_Bootcamp >> Inventory >> arsenal >> file` the last loaded wins and the other's
+value is gone from `configFile`. S.O.G. Prairie Fire replaces `BIS_fnc_arsenal` with a file of its own that manages two extra
+tabs (insignia: tab IDC 957/958, lists 987/988, types 27 and 28 - BI's code knows 0-26). With this addon loaded after it, the
+wrapper ran BI's file, S.O.G.'s never ran and its tabs lay over the right column, which took no clicks (Discord, 0.7.33, every
+`biArsenal` mode). Now, at preInit and once per game (uiNamespace `aio_arsenal_biChainDone`), when this addon's wrapper is the
+one in force (`fnc_checkBIOverride`), `fnc_biChain` finds the file it replaced:
+1. `aio_wraps` in the same config class, if another addon set it (not set by this mod, so whichever loads first keeps it);
+2. else each addon in `configSourceAddonList` of the class except BI's `A3_*` and this mod's `aio_*`: its PBO is found among
+   `allAddonsInfo` by the CfgPatches name (the prefix's last folder, or its first or second folder + `_` + the last), its own
+   `config.bin` (or `config.cpp`) read with `loadConfig`, and the item's `file` taken - or the category's `file` +
+   `\fn_arsenal.sqf`. A path BI's library refuses for a BIS function (no `a3` at index 0 or 1 and a backslash after the first
+   character) is skipped. An addon whose config was read and that sets no file only adds to the class. The last one found in
+   the list wins.
+3. else BI's file, `#include`d in the wrapper as before.
+The file must exist (`fileExists`); it is compiled final into uiNamespace `aio_arsenal_biChained`, which the wrapper calls with
+the same arguments in place of BI's code (`_fnc_scriptName` and the other header locals come from the wrapper's own header,
+as for the include). When an addon changed the class but its config could not be read (an encrypted `.ebo` - `addonFiles`
+returns `[]` for those, `loadConfig` is not documented either way - or a PBO named unlike its CfgPatches class) or names a
+missing file, uiNamespace `aio_arsenal_biLost` is true and an RPT WARNING names it; then `fnc_biHideStray`, at the start of
+`fnc_biSafetyNet`'s `arsenalOpened` handler, hides and disables every control with IDC 800/830/860/900/930/960 + 27..29, so
+that BI's right column at least works (the other mod's extra tabs are gone). Not verified in the game: S.O.G.'s file path
+and CfgPatches class are not public, and whether `loadConfig` reads a config inside S.O.G.'s PBOs is the open point - the
+RPT lines `BIS_fnc_arsenal: ...` say which branch ran.
+
 ### Arsenals with a stock (pools) and Antistasi's JNA
 
 Some missions build an arsenal with a limited, shared stock on the vanilla display. A compat addon registers it at its

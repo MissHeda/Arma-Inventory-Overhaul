@@ -106,6 +106,8 @@ PREP(poolCensus);
 PREP(poolSettle);
 PREP(rowClass);
 PREP(checkBIOverride);
+PREP(biChain);
+PREP(biHideStray);
 PREP(showBlocked);
 PREP(onBlockedLoad);
 PREP(onBlockedKey);
