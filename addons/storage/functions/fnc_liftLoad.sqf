@@ -67,12 +67,16 @@ private _ask = false;
                 _tries = 0;
             };
 
-            if (_tries < LIFT_TRIES && {_now >= _notBefore}) then {
-                _x setVariable [QGVAR(liftAsked), [_now + LIFT_RETRY, _tries + 1, _lift]];
-                _ask = true;
-
-                if (_tries + 1 >= LIFT_TRIES) then {
-                    WARNING_3("The weight limit of %1 (%2, worn by %3) did not change when asked - the engine's canAdd and addItem keep to it.",typeOf _x,maxLoad _x,_unit);
+            if (_now >= _notBefore) then {
+                if (_tries < LIFT_TRIES) then {
+                    _x setVariable [QGVAR(liftAsked), [_now + LIFT_RETRY, _tries + 1, _lift]];
+                    _ask = true;
+                } else {
+                    // Still due a while after the last ask: said once, then left alone.
+                    if (_tries isEqualTo LIFT_TRIES) then {
+                        _x setVariable [QGVAR(liftAsked), [_now, _tries + 1, _lift]];
+                        WARNING_3("The weight limit of %1 (%2, worn by %3) did not change when asked - the engine's canAdd and addItem keep to it.",typeOf _x,_load,_unit);
+                    };
                 };
             };
         };
