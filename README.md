@@ -228,7 +228,10 @@ The full grammar and which answer wins are in [docs/ARCHITECTURE.md](docs/ARCHIT
   its text names the next limit and what it does to movement - the wizard's General page, Weight. Nothing
   is ever refused because of weight, and no container has a weight limit: what fits into a uniform, vest,
   backpack, crate or vehicle is decided by its free cells alone (a container's config load is only used to size
-  its default grid when nobody defined one). A section's caption still tells what its contents weigh.
+  its default grid when nobody defined one). A section's caption still tells what its contents weigh. The game's limit
+  for a whole person (`maxSoldierLoad`, 1000 mass) is raised to 100 000 so that other mods' `canAdd` follows the grid;
+  the player's `loadCoef` trait is raised by the same factor, so the game's own stamina tires as before. A script that
+  reads the command `load` gets a hundredth of the old number - use `loadAbs`.
 - **Hotbar:** the keys 4 to 0 belong to the hotbar unless the setting "Hotbar" (`aio_hotbar_enabled`, the wizard's General page) is
   switched off - a server setting, the same for everyone. Only items that do something can be bound: bandages,
   tourniquets, splints and other ACE/ACM medicine are used on yourself through ACE's own treatment, grenades

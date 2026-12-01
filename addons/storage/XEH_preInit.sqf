@@ -206,4 +206,10 @@ GVAR(throwUnit) = objNull;
 // written stay as they are.
 GVAR(stackSplits) = true;
 
+// By how much this mod's config raised a person's whole load over the game's (fnc_soldierLoad makes the engine's
+// stamina count as before). 1 where another mod's value won: then that mod's number is meant and nothing is scaled.
+GVAR(soldierScale) = [1, SOLDIER_LOAD / VANILLA_SOLDIER_LOAD] select (
+    (getNumber (configFile >> "CfgInventoryGlobalVariable" >> "maxSoldierLoad")) isEqualTo SOLDIER_LOAD
+);
+
 ADDON = true;

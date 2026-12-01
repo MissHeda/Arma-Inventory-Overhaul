@@ -16,3 +16,9 @@ class CfgPatches {
 };
 
 #include "CfgEventHandlers.hpp"
+
+// A person's whole load the engine's canAdd stops at (1000 in the game's config): far above anything the grid
+// holds, so the cells decide. The engine's stamina divides by it too - fnc_soldierLoad makes up for that.
+class CfgInventoryGlobalVariable {
+    maxSoldierLoad = SOLDIER_LOAD;
+};

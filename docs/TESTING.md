@@ -312,6 +312,20 @@ adds, and nothing was lost or copied ten seconds later; a loadout of six satchel
 set twice. A plain `unit canAdd class` was false at a total load of 1139 and true at 869. Not run: multiplayer (a client on
 a dedicated server, a player who joins later), ACE Arsenal, a respawn.
 
+The person's whole load (0.7.39, `fnc_soldierLoad`, `maxSoldierLoad` 100 000). Run in the game, single player, a scripted
+scene (2026-12-01). Before, with the game's 1000: `canAdd` and `canAddItemToUniform` / `Vest` / `Backpack` of a ToolKit
+(mass 80) turn false at a load of 932 (with ACE at 979), `canAdd [class, 1, true]` and `CBA_fnc_canAddItem` stay true,
+the trait `loadCoef` changes neither; without ACE the stamina after `setStamina 60` is 28.08 at a load of 532, 4.08 at 932,
+0 with a forced walk at 1332, and 0 at 532 with `loadCoef` 2. With 0.7.39: all four true up to 1379 (with and without
+ACE); `load` is 0.00532; the trait is 100 a moment after the start; the stamina numbers are the same (28.08, 4.08, 0 and
+the forced walk at 1332; `loadCoef` 2 gives 0, 0.5 gives 44.04; a six second sprint costs 2.46 against 2.43 before). With
+ACE: 500 of virtual load makes the trait 150 the frame after ACE wrote 1.005, back to 100 when taken off; a trait of 0.5
+set by script becomes 50 and ACE's note 0.5, then 75 with the 500. EW Drone Jammer (3804407201), its own events
+`EWDJ_returnKit` and `EWDJ_giveItem` at loads of 499, 819, 1059 and 1459: the kit and the handheld jammer are in the
+inventory each time, none on the ground. Not run: multiplayer, a respawn, a unit taken over from another machine, a
+full grid with the jammer (the kit should go to the ground through the surplus pass), a mod that writes `loadCoef`
+every frame, Military Container Systems.
+
 - [ ] Debug console, local: `[maxLoad uniformContainer player, maxLoad vestContainer player, maxLoad backpackContainer player]`
       gives `[1e+006, 1e+006, 1e+006]` a few seconds after the start; again after a new vest (dragged on, by `addVest`), after a
       respawn and after closing ACE Arsenal. No WARNING "The weight limit of ... did not change" in the RPT.
@@ -323,6 +337,12 @@ a dedicated server, a player who joins later), ACE Arsenal, a respawn.
       once: nothing missing, no second radio.
 - [ ] ACE Arsenal: swap to a smaller vest (issue #70) keeps the contents; the load bar of the open container moves with its fill.
 - [ ] A client on a dedicated server: the three numbers above on the client, and for a player who joins later.
+- [ ] Backpack filled until `loadAbs player` is above 1000, cells still free: `player canAdd "ToolKit"` is true; place and
+      take back EW Drone Jammer's ground jammer - the kit is in the inventory, not at the feet.
+- [ ] `player getUnitTrait "loadCoef"` is 100 (150 with 500 of ACE's virtual load); after a respawn again within a frame.
+      Without ACE's advanced fatigue: the stamina bar empties under load as it did before 0.7.39, and above a load of 1000
+      the soldier only walks.
+- [ ] A client on a dedicated server: the trait is 100 on the client for its own player, also for one who joins later.
 - [ ] An AI placed in Eden and one spawned by Zeus: `maxLoad backpackContainer _unit` is `1e+006`.
 - [ ] Setting off in a running mission: the numbers are the config's again within a few seconds.
 

@@ -2,7 +2,7 @@
 
 All notable changes to Enhanced Inventory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## 0.7.38 - beta
+## 0.7.39 - beta
 
 ### Added
 
@@ -49,8 +49,14 @@ All notable changes to Enhanced Inventory. The format follows [Keep a Changelog]
   room: the game counted the container's weight limit, which the grid does not. New server setting "Cells decide, not
   weight" (`aio_storage_liftLoad`, on): the game's weight limit of every worn uniform, vest and backpack is taken off, so
   the game's own commands work for every mod without a compat. What the grid has no cell for goes to another container
-  or onto the ground, as before. A plain `canAdd` still counts the soldier's total load (the game's 1000 mass); ACE and
-  CBA ask without it.
+  or onto the ground, as before.
+- The same pick-ups with a heavy load (a full backpack): another mod's plain `canAdd` said no once everything carried
+  plus the new thing weighed more than the game's 1000 mass for a whole person, whatever the grid had free (EW Drone
+  Jammer put its kit at the player's feet). That limit is config (`CfgInventoryGlobalVariable >> maxSoldierLoad`); this
+  mod raises it to 100 000. The game's own stamina divides the load by the same number, so the player's `loadCoef` trait
+  is raised with it and stamina, the forced walk and ACE's virtual load count exactly as before (measured with and
+  without ACE). A trait a mission or another mod sets is kept and scaled. For mission makers: the command `load` now
+  returns a hundredth of what it did; `loadAbs` is unchanged.
 - ACE Arsenal's and the Virtual Arsenal's load bar of the open container shows the load against the container's own
   limit again.
 - S.O.G. Prairie Fire: the Virtual Arsenal's right column was greyed out and took no clicks, the sort box too, and the

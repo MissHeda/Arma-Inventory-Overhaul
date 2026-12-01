@@ -74,6 +74,16 @@
 #define LIFT_TRIES 4
 #define LIFT_WATCH 2
 
+// The engine's other weight limit, a person's whole load (CfgInventoryGlobalVariable >> maxSoldierLoad, 1000 in the
+// game's config): a plain "unit canAdd class" and canAddItemToUniform / Vest / Backpack say no once what the unit
+// carries plus the new thing is above it, whatever the containers hold. This mod's config raises it to SOLDIER_LOAD
+// (config.cpp), and since the engine's stamina divides the load by the same number, the unit's trait "loadCoef" is
+// raised by the same factor (fnc_soldierLoad). COEF_MARGIN: how far the trait may be from what was set last and
+// still count as ours (a share of it).
+#define VANILLA_SOLDIER_LOAD 1000
+#define SOLDIER_LOAD 100000
+#define COEF_MARGIN 0.0005
+
 // How long after a worn container was swapped for another the unit's surplus is left alone, in seconds
 // (fnc_wornHeld): only the changed container gets a fresh layout, the others keep their cells.
 #define SWAP_HOLD 60

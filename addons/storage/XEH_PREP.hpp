@@ -141,6 +141,7 @@ PREP(requestMigrate);
 PREP(queueMigrate);
 PREP(liftLoad);
 PREP(liftLoadRun);
+PREP(soldierLoad);
 PREP(tickMigrate);
 PREP(wornHeld);
 PREP(migratePasses);

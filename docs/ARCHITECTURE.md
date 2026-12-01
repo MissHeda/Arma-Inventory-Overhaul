@@ -912,8 +912,8 @@ Never copied, never lost.
 - **Adds of the engine that a script made after a check.** A script that asks `canAdd` and then `addMagazine`, or takes an item out
   of a pile and adds it, depends on the engine's load limit, which the grid does not follow: an add the engine refuses is lost
   where nothing can see it (no event, no return value). Since 0.7.35 that limit is taken off worn containers (section "The
-  engine's weight limit" below), so this is left only with the setting off, for a unit over the soldier's total load asked by a
-  plain `canAdd`, and for a magazine the engine loads into an empty weapon. What this mod can see is only what it does itself: `aio_storage_fnc_addToUnit`
+  engine's weight limit" below) and since 0.7.39 the person's whole load is raised as well, so this is left only with the
+  setting off and for a magazine the engine loads into an empty weapon. What this mod can see is only what it does itself: `aio_storage_fnc_addToUnit`
   (above) is the replacement for such scripts, AIME's one-click pick-up goes through the grid instead (`fnc_moveEntry`, section 7, compat_aime), and the engine's
   own `Take` from one of our scripted piles that empties it deletes the pile (`GroundWeaponHolder_Scripted`, never deleted by the
   engine - the `Take` handler in postInit asks `fnc_pruneScriptedPile`, on the pile's machine through `aio_storage_prunePile`). A
@@ -952,11 +952,31 @@ a free cell, the next container, for the player the ground).
   object survived the loadout) was filled without a limit and is skipped (`aio_storage_filledLifted`). `aio_arsenal_fnc_syncAce`
   draws the arsenals' load bar from `loadAbs` and the config load: `loadUniform` / `loadVest` / `loadBackpack` are near 0 on
   a lifted container.
-- **Limits.** `unit canAdd class` and `unit canAdd [class, n]` also count the soldier's total load against
-  `CfgInventoryGlobalVariable >> maxSoldierLoad` (1000), which is config and stays: a unit over that is still refused by a
-  script that asks that way (ACE passes `true` for `ignoreSoldierMaxLoad`, CBA asks the containers). Crates and vehicles
-  keep their limit. A mission's own `setMaxLoad` on a worn container is overwritten, and the config's is what comes back.
-  Other mods that show `loadUniform` and its relatives show an empty container. Run in the game in single player only (docs/TESTING.md, section E); multiplayer is not.
+- **The person's whole load** (`fnc_soldierLoad`, config.cpp; 0.7.39). `unit canAdd class`, `unit canAdd [class, n]` and
+  `canAddItemToUniform` / `Vest` / `Backpack` also count what the unit carries plus the new thing against
+  `CfgInventoryGlobalVariable >> maxSoldierLoad` (1000 in the game's config; measured: no at 932 + 80, whatever the
+  containers hold - ACE passes `true` for `ignoreSoldierMaxLoad`, CBA asks the containers, a mod's plain `canAdd` does
+  neither). It is config and not a setting, so this mod's config raises it to `SOLDIER_LOAD` 100 000 for everyone,
+  whatever `aio_storage_liftLoad` says. The engine's stamina divides by the same number (measured: 60 s times
+  `1 - loadCoef * loadAbs / maxSoldierLoad`, a forced walk at 1 and above), so the player's unit trait `loadCoef` is
+  raised by the same factor (`aio_storage_soldierScale` 100, preInit; 1 where another mod's `maxSoldierLoad` won, and then
+  nothing is scaled) and stamina and the forced walk stay as they were. `fnc_soldierLoad [unit, full]`, for the player
+  (`ACE_player`) where it is local: every frame with `full` false - only if the trait is not what was set last
+  (`aio_storage_loadCoef` on the unit, `[the unit's own value, the trait as set]`, public), which is one `getUnitTrait` -
+  and every `LIFT_WATCH` 2 s in full. A trait somebody else wrote (a mission's 0.5 for a class, a respawn's fresh 1)
+  becomes the unit's own value and is scaled. ACE's movement writes the trait too, as `(1 + virtual load / maxSoldierLoad)
+  * ace_movement_loadCoef` from the value it noted at its first look: that note is kept at the unit's own, unscaled value
+  (written before the first scaling, so ACE never notes a scaled trait), ACE's write is told by that formula, and the
+  trait set is `scale * own * (1 + virtual load / 1000)` - the virtual load's share as with the game's config. An own
+  value at or above half the factor is taken for a scaled one that lost its note and divided. What changes for others:
+  the command `load` returns a hundredth of what it did (a HUD of another mod that shows it), and AI units are not
+  scaled (they have no stamina).
+- **Limits.** Crates and vehicles keep their limit. A mission's own `setMaxLoad` on a worn container is overwritten, and
+  the config's is what comes back. Other mods that show `loadUniform` and its relatives show an empty container. The
+  engine's yes is not the grid's: `canAdd` is true while the mass allows it (now always), and what the cells have no
+  room for is placed by the surplus pass as before - the next container, for the player the ground. No engine value can
+  carry "no free cell for this class" (room depends on the item's shape, its stacks and the slots), so `canAdd` cannot be
+  made to say no for a full grid. Run in the game in single player only (docs/TESTING.md, section E); multiplayer is not.
 
 ### Equipment (`fnc_getEquipment`, slots, putting on and off)
 

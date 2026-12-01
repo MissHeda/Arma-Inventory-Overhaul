@@ -265,6 +265,14 @@ if (hasInterface) then {
     // still on (fnc_liftLoad): the net under the triggers - a uniform a script put on, the arsenal closed.
     [{[missionNamespace getVariable ["ACE_player", player]] call FUNC(liftLoad)}, LIFT_WATCH] call CBA_fnc_addPerFrameHandler;
 
+    // A person's whole load is raised by this mod's config, so the player's trait "loadCoef" is raised with it and
+    // the engine's stamina counts as before (fnc_soldierLoad): every frame only if somebody else wrote the trait
+    // (ACE's virtual load, a mission, a respawn), every LIFT_WATCH seconds in full.
+    if (GVAR(soldierScale) > 1) then {
+        [{[missionNamespace getVariable ["ACE_player", player], false] call FUNC(soldierLoad)}, 0] call CBA_fnc_addPerFrameHandler;
+        [{[missionNamespace getVariable ["ACE_player", player]] call FUNC(soldierLoad)}, LIFT_WATCH] call CBA_fnc_addPerFrameHandler;
+    };
+
     // A changed rule set may have shrunk a grid under what it holds. Raised on every machine once it has
     // the new rules.
     [QEGVAR(items,rulesChanged), {
