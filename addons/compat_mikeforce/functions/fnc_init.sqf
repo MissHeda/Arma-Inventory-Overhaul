@@ -14,9 +14,9 @@
  * Left out:
  *   - AllAmmoSettings: its rows (Mike Force's ammo repack) are added to every magazine; the window repacks itself.
  *   - Classes that are no item (snake_bite, dirty_water, remove_attributes: Mike Force's own stat entries).
- * A double click on these items opens the right-click menu (aio_gui_fnc_setDoubleClick "menu"), as it opened Mike
- * Force's menu. Items Mike Force marks disallowRepack = 1 (food, drinks, medicine) get no "Repack" row of the window
- * either (aio_gui_fnc_hideMenuEntry "repack").
+ * A double click is left to the player's setting (aio_gui_doubleClick: quick move by default, "menu" opens these
+ * rows). Items Mike Force marks disallowRepack = 1 (food, drinks, medicine) get no "Repack" row of the window either
+ * (aio_gui_fnc_hideMenuEntry "repack"), and so no repack by dragging one onto another (aio_magazines_fnc_canRepack).
  *
  * Arguments:
  * None
@@ -95,10 +95,6 @@ private _rows = 0;
         _rows = _rows + _added;
     };
 } forEach _classes;
-
-if (_menuItems isNotEqualTo []) then {
-    [_menuItems, "menu"] call EFUNC(gui,setDoubleClick);
-};
 
 if (_noRepack isNotEqualTo []) then {
     [["repack"], _noRepack] call EFUNC(gui,hideMenuEntry);

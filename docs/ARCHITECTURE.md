@@ -3355,9 +3355,10 @@ CfgPatches class to require: the addon always loads and `fnc_isLoaded` (the miss
   stringtable key, localized by `fnc_cbaOptions`), slots `UNIFORM_CONTAINER`, `VEST_CONTAINER`, `BACKPACK_CONTAINER`, not
   consumed by the window, params `[class, code, condition, mode, fail code]` compiled once. Classes left out: `AllAmmoSettings`
   (the window repacks itself) and those that are no CfgMagazines or CfgWeapons class (Mike Force's stat entries `snake_bite`,
-  `dirty_water`, `remove_attributes`). Items with rows get the double click `"menu"` (`aio_gui_fnc_setDoubleClick`), as their
-  double click opened Mike Force's menu; items with `disallowRepack = 1` lose the window's `"repack"` row
-  (`aio_gui_fnc_hideMenuEntry`).
+  `dirty_water`, `remove_attributes`). No double click of their own: the player's `aio_gui_doubleClick` decides (quick
+  move by default, `"menu"` opens these rows). Items with `disallowRepack = 1` lose the window's `"repack"` row
+  (`aio_gui_fnc_hideMenuEntry`); `aio_magazines_fnc_canRepack` refuses a drag repack of any class whose `"repack"` row is
+  hidden that way, so Mike Force's empty canteens are not repacked away.
 - **`fnc_menuShow`.** The window's unit is `player`, the item is exactly the row's class (CBA may offer an option to a child
   class), then Mike Force's rule: mode 1 always, mode 0 the condition (`_thisItem`, `_thisItemType` set as there).
 - **`fnc_menuRun`.** `vn_mf_interacted_item` and the two locals as Mike Force's button sets them, the code chosen by mode as

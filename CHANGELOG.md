@@ -29,8 +29,9 @@ All notable changes to Enhanced Inventory. The format follows [Keep a Changelog]
   calibre. The velocity is the magazine's - a weapon's barrel (and ACE's barrel length setting) can change it.
 - Mike Force (S.O.G. Prairie Fire's game mode, `compat_mikeforce`): eat, drink and take medicine from the window. The
   rows of Mike Force's own item menu (Eat, Drink, Take medicine and whatever else the mission gives an item) are in the
-  right-click menu of food, drinks and medicine in your uniform, vest and backpack, and a double click opens that menu, as
-  in Mike Force. What is left of a canteen or a ration goes back onto its cell. Mike Force's armor bars no longer leave a
+  right-click menu of food, drinks and medicine in your uniform, vest and backpack (a double click opens that menu with
+  the "Double click" setting on Menu; by default it stays quick move). What is left of a canteen or a ration goes back
+  onto its cell, and these items are not repacked by dragging one onto another, so empty canteens stay. Mike Force's armor bars no longer leave a
   script waiting for the vanilla inventory each time the inventory opens. Outside Mike Force the addon does nothing.
 - For other mods: the local event `aio_gui_containerOpened` `[unit, container, root]` when the player looks into someone
   else's container through the window, and `aio_gui_footerInfo`, codes whose text shows on the footer.

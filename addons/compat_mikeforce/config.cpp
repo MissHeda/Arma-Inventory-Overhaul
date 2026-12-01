@@ -9,7 +9,7 @@
 // display 602, functions\core\ui\fn_armor_calc.sqf "init") opens its own menu (fn_ui_sub_menu.sqf) with the rows of
 // the mission's CfgItemInteractions >> <class> >> interactActions[]. This window never lets display 602 open, so none
 // of that ran. Here the same rows are rows of the window's right-click menu (aio_gui_fnc_addMenuEntry), doing what
-// that menu's buttons do (fnc_menuRun), and a double click on these items opens the menu, as there (fnc_init).
+// that menu's buttons do (fnc_menuRun). A double click follows the player's setting (aio_gui_doubleClick, fnc_init).
 class CfgPatches {
     class ADDON {
         name = COMPONENT_NAME;

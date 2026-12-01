@@ -330,7 +330,9 @@ not run in the game):
 - [ ] Take a canteen (`player addMagazine "vn_prop_drink_01"`) and a ration (`player addMagazine "vn_prop_food_meal_01"`), open
       the inventory: right-click the canteen in the vest - "Drink" is there, no "Repack"; click it. Thirst rises (Mike Force's HUD),
       the canteen shows 66 of 100 on the same cell. Twice more: 32, then an empty canteen (`removeonempty = 0`) on its cell.
-      The ration: "Eat", hunger rises, the remainder stays on its cell. A double click on either opens the right-click menu.
+      The ration: "Eat", hunger rises, the remainder stays on its cell. A double click on either quick-moves it (setting
+      "Double click" on Move); with the setting on Menu it opens the right-click menu. Drag one part-full canteen onto
+      another: no repack, the hint says it cannot be repacked.
 - [ ] Antivenom / dysentery pills: "Take medicine", the poison / diarrhea attribute goes.
 - [ ] The same items in a crate or on the ground: no Mike Force row there (Mike Force's consume only works on your own gear).
 - [ ] Two canteens, one at 66, one full, in different containers: Drink - both stay on their cells (a total of 132 is re-added as

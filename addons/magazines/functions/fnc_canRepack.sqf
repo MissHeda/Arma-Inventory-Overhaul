@@ -71,6 +71,13 @@ if (isNull _sourceRoot || {isNull _targetRoot}) exitWith {[false, ""]};
 
 if (getNumber (configFile >> "CfgMagazines" >> _class >> "ace_disableRepacking") == 1) exitWith {[false, LLSTRING(Hint_NoRepack)]};
 
+// A mod that hid the "Repack" row for the class (aio_gui_fnc_hideMenuEntry, CfgAioMenu >> Hide) means no repack by
+// dragging either: Mike Force's canteens and rations (compat_mikeforce) are magazines that must keep their empties.
+if (
+    ([missionNamespace getVariable [QEGVAR(gui,menuHideRules), createHashMap], _class] call EFUNC(gui,menuRules))
+    findIf {"repack" in _x} >= 0
+) exitWith {[false, LLSTRING(Hint_NoRepack)]};
+
 private _sourceAmmo = _sourceTile getOrDefault ["ammo", 0];
 private _targetAmmo = _targetTile getOrDefault ["ammo", 0];
 
