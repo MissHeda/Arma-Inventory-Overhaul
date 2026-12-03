@@ -113,7 +113,12 @@ params ["_display", ["_anchor", [], [[]]]];
 
         call FUNC(closePopover);
 
-        [_ast, _values] call FUNC(commitSetup);
+        // Without settings in the text _values stays nil: an array built of a nil variable is a script error.
+        if (isNil "_values") then {
+            [_ast] call FUNC(commitSetup);
+        } else {
+            [_ast, _values] call FUNC(commitSetup);
+        };
 
         GVAR(importText) = "";
 
