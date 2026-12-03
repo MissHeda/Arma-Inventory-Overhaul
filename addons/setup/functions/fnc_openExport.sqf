@@ -68,6 +68,8 @@ uiNamespace setVariable [QGVAR(exportAnchor), _anchor];
     private _area = [_display, _inner, [0, _areaY, _width, _areaH], _shown, "", _theme, {}, [], true, false] call FUNC(uiEdit);
 
     uiNamespace setVariable [QGVAR(textArea), _area select (count _area - 1)];
+    // Copy takes the text itself, not what the box holds: a box is cut at its maxChars.
+    uiNamespace setVariable [QGVAR(exportShown), _shown];
 
     // What the shown text is for, and how long it is.
     private _countW = ((format [LLSTRING(Text_Chars), 88888]) getTextWidth [_font, TEXT_SMALL]) * TEXT_SLACK;
@@ -96,7 +98,7 @@ uiNamespace setVariable [QGVAR(exportAnchor), _anchor];
         private _copyW = ACTION_W(LLSTRING(Text_Copy),_buttonH,false,_font) max SQUARE(UNIT * 4.5);
 
         [_display, _inner, [0, _buttonsY, _copyW, _buttonH], LLSTRING(Text_Copy), "", _theme, {
-            copyToClipboard ctrlText (uiNamespace getVariable [QGVAR(textArea), controlNull]);
+            copyToClipboard (uiNamespace getVariable [QGVAR(exportShown), ""]);
 
             [LLSTRING(Text_Copied), "gain"] call FUNC(setHint);
         }, [], true, "accent"] call FUNC(uiAction);
