@@ -25,7 +25,7 @@ params [["_id", "", [""]]];
 
 if (_id isEqualTo "" || {_id in ITEM_GROUPS}) exitWith {};
 
-private _ast = [GVAR(draftText)] call EFUNC(items,parseRules);
+private _ast = [GVAR(draftText)] call FUNC(parse);
 private _remaining = ([GVAR(draftRules)] call EFUNC(items,categories)) - [_id];
 private _rules = [];
 

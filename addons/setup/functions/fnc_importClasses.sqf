@@ -80,7 +80,7 @@ if ((toLower (_pasted select [0, count LAYOUT_MARKER])) isEqualTo LAYOUT_MARKER)
         _messages pushBack count _body;
     };
 
-    private _ast = [_body] call EFUNC(items,parseRules);
+    private _ast = [_body] call FUNC(parse);
     private _values = createHashMap;
 
     {
@@ -186,7 +186,7 @@ if (_from isEqualTo "") exitWith {
     // Together too long: the engine would read it as the bare default.
     if (count _joined > TEXT_MAX) exitWith {["tooLong", count _joined, [], []]};
 
-    private _merged = [_joined] call EFUNC(items,parseRules);
+    private _merged = [_joined] call FUNC(parse);
 
     _merged set ["warnings", +_warnings];
 

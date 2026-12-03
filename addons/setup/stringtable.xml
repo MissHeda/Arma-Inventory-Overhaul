@@ -211,6 +211,9 @@
         <Key ID="STR_aio_setup_Changes_Help">
             <English>Click one to open it. The cross takes that change back.</English>
         </Key>
+        <Key ID="STR_aio_setup_Changes_More">
+            <English>... and %1 more, not listed here - Export shows the whole setup</English>
+        </Key>
         <Key ID="STR_aio_setup_Changes_None">
             <English>Nothing changed yet: this is the default setup.</English>
         </Key>

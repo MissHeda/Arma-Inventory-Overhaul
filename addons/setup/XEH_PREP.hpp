@@ -22,6 +22,7 @@ PREP(onSettingChanged);
 PREP(targetValue);
 PREP(targetValues);
 PREP(setDraft);
+PREP(parse);
 PREP(setSettingsDraft);
 PREP(commit);
 PREP(commitSettings);

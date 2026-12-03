@@ -38,4 +38,4 @@ private _namespace = missionNamespace getVariable [format ["cba_settings_%1", _s
 
 if (!isNil {_namespace getVariable _setting}) exitWith {false};
 
-GVAR(clean) isNotEqualTo ([[RULES_DEFAULT] call EFUNC(items,parseRules)] call EFUNC(items,writeRules))
+GVAR(clean) isNotEqualTo ([[RULES_DEFAULT] call FUNC(parse)] call EFUNC(items,writeRules))

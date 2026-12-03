@@ -33,7 +33,7 @@ if !(GVAR(target) getOrDefault ["override", false]) then {
 };
 
 private _active = [] call FUNC(getActive);
-private _now = [[_active] call EFUNC(items,parseRules)] call EFUNC(items,writeRules);
+private _now = [[_active] call FUNC(parse)] call EFUNC(items,writeRules);
 
 switch (true) do {
     // What changed is what this draft says already - saved from here, or someone had the same idea.

@@ -46,7 +46,7 @@ private _muted = _theme getOrDefault ["muted", [0.56, 0.56, 0.56, 1]];
 private _accent = _theme getOrDefault ["accent", [0.84, 0.54, 0.1, 1]];
 
 private _saved = _against isEqualTo "saved";
-private _rows = [_against] call FUNC(changeRows);
+private _rows = [_against, true, CHANGES_SHOWN] call FUNC(changeRows);
 private _count = count _rows;
 private _innerX = _left + CARD_PAD_X;
 private _innerW = _width - CARD_PAD_X * 2;
@@ -173,4 +173,9 @@ private _cursor = 0;
     ] call FUNC(uiAction);
 
     _cursor = _cursor + _rowH + UNIT * 0.15;
-} forEach _rows;
+} forEach (_rows select [0, CHANGES_SHOWN]);
+
+// More than a list can sensibly hold - a whole setup imported: the rest is counted, Export shows all of it.
+if (_count > CHANGES_SHOWN) then {
+    [_display, _list, [SQUARE(UNIT * 0.3), _cursor, _rowW - SQUARE(UNIT * 0.3), _rowH], format [LLSTRING(Changes_More), _count - CHANGES_SHOWN], TEXT_SMALL, _muted, _font, 0] call EFUNC(gui,uiLabel);
+};

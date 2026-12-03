@@ -14,6 +14,12 @@
 // Undo goes back this many changes.
 #define UNDO_DEPTH 50
 
+// Texts the wizard keeps read (fnc_parse): the draft, the saved setup, the default, an import or two.
+#define PARSE_CACHE_SIZE 8
+
+// Changes listed one per line (fnc_drawChanges); the rest is counted. A whole setup replaced at once is thousands.
+#define CHANGES_SHOWN 100
+
 // A rules text longer than TEXT_WARN gets a warning, and one longer than TEXT_MAX is not saved at all - nor
 // applied: a change that would make it longer is turned down (fnc_commit), as the engine would read such a
 // text as the default and every rule of the setup would be gone. The same limits as the rules engine's.

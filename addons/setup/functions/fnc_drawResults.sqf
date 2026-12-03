@@ -210,7 +210,7 @@ private _stems = [];
             };
         };
     };
-} forEach (([GVAR(draftText)] call EFUNC(items,parseRules)) getOrDefault ["rules", []]);
+} forEach (([GVAR(draftText)] call FUNC(parse)) getOrDefault ["rules", []]);
 
 private _drafted = +_stems;
 

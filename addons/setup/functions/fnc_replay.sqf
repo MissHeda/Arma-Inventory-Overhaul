@@ -24,7 +24,7 @@
 
 // The engine's own wording of each text, so the same statement compares equal whoever typed it.
 private _fnc_canonical = {
-    [[_this] call EFUNC(items,parseRules)] call EFUNC(items,writeRules)
+    [[_this] call FUNC(parse)] call EFUNC(items,writeRules)
 };
 
 private _active = [] call FUNC(getActive);
@@ -44,7 +44,7 @@ GVAR(clean) = _active call _fnc_canonical;
 GVAR(sourceEmpty) = [] call FUNC(sourceEmpty);
 GVAR(banner) = false;
 
-[[(([_head] + _statements) select {_x isNotEqualTo ""}) joinString ", "] call EFUNC(items,parseRules), false] call FUNC(commit);
+[[(([_head] + _statements) select {_x isNotEqualTo ""}) joinString ", "] call FUNC(parse), false] call FUNC(commit);
 [GVAR(step)] call FUNC(showStep);
 
 [LLSTRING(Conflict_Replayed), "accent"] call FUNC(setHint);

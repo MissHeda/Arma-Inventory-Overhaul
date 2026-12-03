@@ -415,7 +415,7 @@ private _cellX = _cardX + _paragraphLabelW + _gap;
 [_display, _page, [_cellX, _contentY, _stepperW, _rowH], _cell, [1, 50, 1, 5], _theme, {
     params ["_value"];
 
-    private _ast = [GVAR(draftText)] call EFUNC(items,parseRules);
+    private _ast = [GVAR(draftText)] call FUNC(parse);
 
     _ast set ["cell", _value];
 
@@ -431,7 +431,7 @@ private _cellText = format ["%1 · %2", format [LLSTRING(Cell_Value), _cellKg], 
 
 if (_ownCell) then {
     [_display, _page, [_cardX + _cardW - _rowH, _contentY, _rowH, _rowH], _theme, {
-        private _ast = [GVAR(draftText)] call EFUNC(items,parseRules);
+        private _ast = [GVAR(draftText)] call FUNC(parse);
 
         _ast set ["cell", -1];
 

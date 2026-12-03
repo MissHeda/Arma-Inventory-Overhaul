@@ -22,21 +22,24 @@
 
 params [["_text", RULES_DEFAULT, [""]]];
 
-private _ast = [_text] call EFUNC(items,parseRules);
+private _ast = [_text] call FUNC(parse);
 
 if (isNil "_ast" || {!(_ast isEqualType createHashMap)}) then {
     ERROR_1("The rules engine could not read '%1' - the draft starts from the default.",_text);
-    _ast = [RULES_DEFAULT] call EFUNC(items,parseRules);
+    _ast = [RULES_DEFAULT] call FUNC(parse);
 };
 
 private _canonical = [_ast] call EFUNC(items,writeRules);
-private _compiled = [_canonical] call EFUNC(items,compileRules);
+// Read once: what the canonical text reads as is handed to the engine - the same text read anew, at no cost
+// when it is the text it came from, which it mostly is.
+private _draftAst = [_canonical] call FUNC(parse);
+private _compiled = [_canonical, true, _draftAst] call EFUNC(items,compileRules);
 
 if (isNil "_compiled" || {!(_compiled isEqualType createHashMap)}) then {
     _compiled = createHashMap;
 };
 
-GVAR(draft) = [_canonical] call EFUNC(items,parseRules);
+GVAR(draft) = _draftAst;
 GVAR(draftText) = _canonical;
 GVAR(draftRules) = _compiled;
 GVAR(draftCache) = createHashMap;

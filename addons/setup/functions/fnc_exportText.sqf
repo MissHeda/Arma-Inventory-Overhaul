@@ -63,7 +63,7 @@ switch (_variant) do {
             private _preset = _x;
             private _statements = (getArray (_presets >> _preset >> "rules")) select {_x isEqualType ""};
 
-            _layers pushBack [_preset, [(["aio1 base=none"] + _statements) joinString ", "] call EFUNC(items,parseRules)];
+            _layers pushBack [_preset, [(["aio1 base=none"] + _statements) joinString ", "] call FUNC(parse)];
         } forEach ((GVAR(draftRules) getOrDefault ["chain", []]) select {isClass (_presets >> _x)});
 
         _layers pushBack ["own", GVAR(draft)];

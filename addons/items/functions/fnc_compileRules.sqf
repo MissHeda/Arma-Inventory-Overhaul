@@ -34,6 +34,8 @@
  * 0: Rules text <STRING>
  * 1: Read the older tables and aio_items_stackSmall too, as the rules in effect do <BOOL>
  *    (default: true)
+ * 2: The text's parts, when the caller has read the text already (fnc_parseRules of exactly this text) - a copy
+ *    is used, so the caller's stays as it was <HASHMAP> (default: read here)
  *
  * Return Value:
  * Compiled rules <HASHMAP>
@@ -71,10 +73,11 @@
  * Public: Yes
  */
 
-params [["_text", "", [""]], ["_legacy", true, [false]]];
+params [["_text", "", [""]], ["_legacy", true, [false]], ["_parsed", nil, [createHashMap]]];
 
 private _warnings = [];
-private _ast = [_text] call FUNC(parseRules);
+// Reading a long text is a good part of the cost (0.8 s at 250 000 characters): the setup wizard hands over what it read.
+private _ast = if (isNil "_parsed") then {[_text] call FUNC(parseRules)} else {+_parsed};
 
 _warnings append (_ast get "warnings");
 

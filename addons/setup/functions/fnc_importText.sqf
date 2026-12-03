@@ -60,7 +60,7 @@ if (_rules isEqualTo "") exitWith {createHashMap};
 // caller can say so instead of putting the default in its place.
 if (count _rules > TEXT_MAX) exitWith {createHashMapFromArray [["tooLong", count _rules]]};
 
-private _ast = [_rules] call EFUNC(items,parseRules);
+private _ast = [_rules] call FUNC(parse);
 
 // Nothing the engine could use - another mod's line, any other text - is nothing to import either, not
 // the default the engine reads it as. A header alone (aio1 base=default) is something: the engine takes it

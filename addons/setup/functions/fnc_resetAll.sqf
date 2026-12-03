@@ -16,4 +16,4 @@
  * Public: No
  */
 
-[[RULES_DEFAULT] call EFUNC(items,parseRules), createHashMap] call FUNC(commitSetup);
+[[RULES_DEFAULT] call FUNC(parse), createHashMap] call FUNC(commitSetup);

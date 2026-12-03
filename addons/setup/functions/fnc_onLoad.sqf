@@ -59,6 +59,8 @@ if (is3DEN) then {
 };
 
 GVAR(mode) = _mode;
+// Texts read before stay with the session they were read in (fnc_parse).
+GVAR(parseCache) = createHashMap;
 // Its own look, the same for everyone: the plain theme, never the palette of the inventory (colours, transparency).
 missionNamespace setVariable [QEGVAR(gui,paletteOff), true];
 GVAR(theme) = call EFUNC(gui,theme);

@@ -33,7 +33,7 @@ if (count GVAR(defaultCache) > 40) then {
     GVAR(defaultCache) = createHashMap;
 };
 
-private _ast = [GVAR(draftText)] call EFUNC(items,parseRules);
+private _ast = [GVAR(draftText)] call FUNC(parse);
 private _rules = [];
 
 {

@@ -24,6 +24,8 @@
  * Arguments:
  * 0: "saved" or "default" <STRING> (default: "saved")
  * 1: In words, with pictures - without, only what changed, to count <BOOL> (default: true)
+ * 2: Put only this many rows into words, the rest stays without, as for counting; -1 for all <NUMBER> (default: -1).
+ *    Words take a class's facts and a sentence each: a whole setup replaced is thousands of rows.
  *
  * Return Value:
  * Rows, [[kind, status, label, words, picture, before, class, statement, undo], ...] <ARRAY>
@@ -43,7 +45,7 @@
  * Public: No
  */
 
-params [["_against", "saved", [""]], ["_describe", true, [true]]];
+params [["_against", "saved", [""]], ["_describe", true, [true]], ["_describeMax", -1, [0]]];
 
 // The other setup, read once per text: the header and both lists ask on every redraw. Written out by the
 // engine as the draft is, so their statements compare as text. The default has nothing of its own in the text.
@@ -53,9 +55,9 @@ private _refs = missionNamespace getVariable [QGVAR(changeRefs), createHashMap];
 private _ref = _refs get _refText;
 
 if (isNil "_ref") then {
-    private _canonical = [[_refText] call EFUNC(items,parseRules)] call EFUNC(items,writeRules);
+    private _canonical = [[_refText] call FUNC(parse)] call EFUNC(items,writeRules);
 
-    _ref = [[_canonical] call EFUNC(items,parseRules), ([_canonical] call FUNC(statements)) select 1];
+    _ref = [[_canonical] call FUNC(parse), ([_canonical] call FUNC(statements)) select 1];
     _refs set [_refText, _ref];
 
     missionNamespace setVariable [QGVAR(changeRefs), _refs];
@@ -80,7 +82,7 @@ if (_base isNotEqualTo _refBase) then {
     };
 
     _rows pushBack ["preset", "changed", LLSTRING(Change_Preset), _words, "", "", "", [], [{
-        private _ast = [GVAR(draftText)] call EFUNC(items,parseRules);
+        private _ast = [GVAR(draftText)] call FUNC(parse);
         _ast set ["base", _this];
 
         [_ast] call FUNC(commit);
@@ -105,7 +107,7 @@ if (_cell isNotEqualTo _refCell && {_cell > 0 || {_refCell > 0}}) then {
     };
 
     _rows pushBack ["cell", ["changed", "new", "removed"] select ([[0, 2] select (_cell <= 0), 1] select (_refCell <= 0)), LLSTRING(Cell_Title), _words, "", "", "", [], [{
-        private _ast = [GVAR(draftText)] call EFUNC(items,parseRules);
+        private _ast = [GVAR(draftText)] call FUNC(parse);
         _ast set ["cell", _this];
 
         [_ast] call FUNC(commit);
@@ -276,7 +278,7 @@ private _undoStatement = {
     params ["_what", "_type", "_index", "_statement", ["_at", 0]];
 
     private _key = ["rules", "groups", "categories"] select _type;
-    private _ast = [GVAR(draftText)] call EFUNC(items,parseRules);
+    private _ast = [GVAR(draftText)] call FUNC(parse);
     private _list = _ast getOrDefault [_key, []];
 
     switch (_what) do {
@@ -298,7 +300,7 @@ private _fnc_row = {
 
     private _row = [["rule", "group", "category"] select _type, _status, "", "", "", "", "", _statement, [_undoStatement, _undo]];
 
-    if (_describe) then {
+    if (_describe && {_describeMax < 0 || {count _rows < _describeMax}}) then {
         ([_type, _statement, _ast] call _fnc_words) params ["_label", "_words", "_picture", "_class"];
 
         _row set [2, _label];

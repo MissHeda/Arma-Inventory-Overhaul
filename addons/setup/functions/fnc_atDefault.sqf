@@ -16,4 +16,4 @@
  * Public: No
  */
 
-GVAR(draftSettingsText) isEqualTo "" && {GVAR(draftText) isEqualTo ([[RULES_DEFAULT] call EFUNC(items,parseRules)] call EFUNC(items,writeRules))}
+GVAR(draftSettingsText) isEqualTo "" && {GVAR(draftText) isEqualTo ([[RULES_DEFAULT] call FUNC(parse)] call EFUNC(items,writeRules))}

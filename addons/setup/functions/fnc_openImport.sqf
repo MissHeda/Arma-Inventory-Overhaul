@@ -89,7 +89,7 @@ params ["_display", ["_anchor", [], [[]]]];
                     _ast = createHashMapFromArray [["tooLong", count _text]];
                 };
 
-                private _merged = [_text] call EFUNC(items,parseRules);
+                private _merged = [_text] call FUNC(parse);
 
                 _merged set ["warnings", +_warnings];
                 _ast = _merged;

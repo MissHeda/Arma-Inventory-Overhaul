@@ -23,7 +23,7 @@ params [["_id", "", [""]], ["_fields", createHashMap, [createHashMap]]];
 
 if (_id isEqualTo "") exitWith {};
 
-private _ast = [GVAR(draftText)] call EFUNC(items,parseRules);
+private _ast = [GVAR(draftText)] call FUNC(parse);
 private _categories = +(_ast getOrDefault ["categories", []]);
 private _at = _categories findIf {(_x select 0) isEqualTo _id};
 // Not a select on both: the second would throw for a category that is not there yet.

@@ -32,7 +32,7 @@ _ids = _ids select {_x isEqualType "" && {_x isNotEqualTo ""}};
 
 if (_ids isEqualTo []) exitWith {true};
 
-private _ast = [GVAR(draftText)] call EFUNC(items,parseRules);
+private _ast = [GVAR(draftText)] call FUNC(parse);
 private _categories = +(_ast getOrDefault ["categories", []]);
 
 {

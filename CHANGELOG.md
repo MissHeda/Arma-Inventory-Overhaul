@@ -4,6 +4,14 @@ All notable changes to Enhanced Inventory. The format follows [Keep a Changelog]
 
 ## 0.7.40 - beta
 
+### Changed
+
+- The setup wizard with a large setup: it reads each rules text once while it is open instead of again for every
+  page, change and save, and the list of changes shows the first 100 in words and counts the rest. Measured at 250 000
+  characters (3 116 rules): opening 4.5 s to 1.8 s, Replace 4.5 s to 2.3 s, Save 3.6 s to 1.4 s, Undo 3.8 s to 1.0 s,
+  the General page 1.9 s to 0.5 s. The Containers page still takes about a second at that size: the items' rules are
+  asked one by one.
+
 ### Fixed
 
 - A setup (rules text) longer than 20 000 characters could not be brought in or taken out: Import cut what was pasted

@@ -151,7 +151,7 @@ private _fnc_apply = {
     _before + [_rule] + _after
 };
 
-private _ast = [GVAR(draftText)] call EFUNC(items,parseRules);
+private _ast = [GVAR(draftText)] call FUNC(parse);
 private _rules = _ast getOrDefault ["rules", []];
 private _applied = 0;
 
