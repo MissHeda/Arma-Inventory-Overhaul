@@ -70,7 +70,7 @@ if (_why isEqualTo "" && {_from isEqualType objNull} && {_to isNotEqualTo _from}
     _why = [_class, _from] call EFUNC(compat_efak,checkTile);
 };
 
-// A backpack never goes into a backpack, and with nobody saying where it needs a free spot. The authority
+// A backpack into a backpack only where the server allows it, and with nobody saying where it needs a free spot. The authority
 // asks both again against what it holds then.
 if (_why isEqualTo "" && {_to isEqualType objNull} && {_to isNotEqualTo _from}) then {
     if ([_to, _entry] call EFUNC(storage,backpackIntoBackpack)) exitWith {

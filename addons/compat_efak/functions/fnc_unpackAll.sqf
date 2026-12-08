@@ -80,7 +80,7 @@ private _left = false;
     private _index = _targets findIf {
         _x params ["_container", "_contents", "_planned"];
 
-        // Never a backpack into a backpack
+        // No backpack into a backpack, unless the server allows it (aio_storage_backpackInBackpack)
         !([_container, _entry] call EFUNC(storage,backpackIntoBackpack))
         // A free spot - as aio_storage_fnc_hasSpace asks it, with what goes in before this one.
         && {

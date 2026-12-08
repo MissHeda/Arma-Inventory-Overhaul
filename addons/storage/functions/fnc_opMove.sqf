@@ -62,7 +62,7 @@ private _inside = _entry getOrDefault ["container", objNull];
 
 if (!isNull _inside && {[_to, _inside] call FUNC(liesIn)}) exitWith {["IntoItself", [], []]};
 
-// A backpack never goes into a backpack.
+// A backpack into a backpack only where the server allows it (fnc_backpackIntoBackpack).
 if ([_to, _entry] call FUNC(backpackIntoBackpack)) exitWith {["NoBackpack", [], []]};
 
 // A spot, before anything moves (op "put" only checking, the backpack rule not asked again). Of a class

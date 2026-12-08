@@ -70,7 +70,7 @@ if (isNull _fromRoot || {isNull _toRoot}) exitWith {"Failed"};
 
 if (_from isEqualTo _to && {_cell isEqualTo []}) exitWith {""};
 
-// A backpack never goes into a backpack.
+// A backpack into a backpack only where the server allows it (fnc_backpackIntoBackpack).
 if (_to isEqualType objNull && {_from isNotEqualTo _to} && {[_to, _entry] call FUNC(backpackIntoBackpack)}) exitWith {"NoBackpack"};
 
 // Nothing may land beside the grid: with no cell given it needs a free spot.
