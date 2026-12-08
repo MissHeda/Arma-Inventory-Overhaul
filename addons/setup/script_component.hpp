@@ -24,4 +24,4 @@
 // applied: a change that would make it longer is turned down (fnc_commit), as the engine would read such a
 // text as the default and every rule of the setup would be gone. The same limits as the rules engine's.
 #define TEXT_WARN 65536
-#define TEXT_MAX 262144
+#define TEXT_MAX 1000000

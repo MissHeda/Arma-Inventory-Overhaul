@@ -1570,7 +1570,7 @@ What you apply on the right goes to all of them.</English>
             <English>Open the tree at the picked class to see its relatives.</English>
         </Key>
         <Key ID="STR_aio_setup_Warning_TooLong">
-            <English>The text is %1 characters long: more than 262,144 cannot be saved.</English>
+            <English>The text is %1 characters long: more than 1,000,000 cannot be saved.</English>
         </Key>
     </Package>
 </Project>

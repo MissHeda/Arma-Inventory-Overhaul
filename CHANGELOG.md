@@ -6,6 +6,10 @@ All notable changes to Enhanced Inventory. The format follows [Keep a Changelog]
 
 ### Changed
 
+- A setup (rules text) may now be up to 1 000 000 characters and 20 000 statements long (was 262 144 and 5 000), for
+  servers that give every magazine and round its own rule. The wizard's text boxes take 4 194 304 characters, so a
+  text that is too long still arrives whole. Reading scales with the length: a setup four times as long takes about
+  four times as long to open, apply and save in the wizard.
 - The setup wizard with a large setup: it reads each rules text once while it is open instead of again for every
   page, change and save, and the list of changes shows the first 100 in words and counts the rest. Measured at 250 000
   characters (3 116 rules): opening 4.5 s to 1.8 s, Replace 4.5 s to 2.3 s, Save 3.6 s to 1.4 s, Undo 3.8 s to 1.0 s,

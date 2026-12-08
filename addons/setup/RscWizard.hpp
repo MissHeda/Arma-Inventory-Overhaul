@@ -11,7 +11,7 @@ class AIO_Label;
 class AIO_PanelRect;
 
 // The rules text: as many lines as a setup takes, in a font whose characters are all as wide as each
-// other, so the statements line up. maxChars must stay well above TEXT_MAX (262144, script_component.hpp;
+// other, so the statements line up. maxChars must stay well above TEXT_MAX (1000000, script_component.hpp;
 // a plain number here, config does not add macros up): a text that is too long still arrives whole and can
 // be shortened, rather than being cut where nobody sees it - and the lines of a cba_settings.sqf pasted into
 // Import carry the rules with their quotes doubled and the server settings besides. At 20000 a pasted setup
@@ -22,7 +22,7 @@ class AIO_EditArea: AIO_Edit {
     font = "EtelkaMonospacePro";
     sizeEx = QUOTE(UNIT * 0.56);
     lineSpacing = 1;
-    maxChars = 1048576;
+    maxChars = 4194304;
 };
 
 // The same text to read and copy from, not to type into - the shared forms of it (fnc_exportText).
