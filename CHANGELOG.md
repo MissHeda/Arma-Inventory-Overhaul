@@ -18,6 +18,9 @@ All notable changes to Enhanced Inventory. The format follows [Keep a Changelog]
   at 20 000 characters, mid-statement, and Export's Copy copied only the first 20 000. Since 0.6.1 a setup may have up
   to 262 144 characters; the wizard's text boxes now take that whole (and more, so a text that is too long still gets
   the "too long" note instead of being cut), Copy copies the whole text, and the class list import gets the same room.
+- A player who died in a vehicle got a script error in `fnc_soldierLoad` (`setUnitTrait ["loadCoef", NaN]`): the
+  engine gives a dead body's load trait as NaN. Dead units are left alone now, and a trait, note or ACE virtual load
+  that is no finite number is never written back.
 - Import's Add and Replace raised a script error (`_values` undefined) whenever the pasted text held no server
   settings; the import itself still went through.
 

@@ -37,14 +37,21 @@ params [["_unit", objNull, [objNull]], ["_full", true, [true]]];
 
 private _scale = missionNamespace getVariable [QGVAR(soldierScale), 1];
 
-if (_scale <= 1 || {isNull _unit} || {!local _unit} || {!(_unit isKindOf "CAManBase")}) exitWith {false};
+// A dead body carries nothing to tire of: the engine gives its trait as NaN (seen for a player killed in a vehicle).
+if (_scale <= 1 || {isNull _unit} || {!alive _unit} || {!local _unit} || {!(_unit isKindOf "CAManBase")}) exitWith {false};
 
 private _current = _unit getUnitTrait "loadCoef";
 
-// A trait that is no number (never seen, but then nothing here can be right).
-if !(_current isEqualType 0) exitWith {false};
+// A trait that is no number, or no finite one (NaN): nothing here can be right then.
+if (!(_current isEqualType 0) || {!finite _current}) exitWith {false};
 
 (_unit getVariable [QGVAR(loadCoef), [1, -1]]) params [["_own", 1, [0]], ["_set", -1, [0]]];
+
+// A note that holds NaN (written from such a trait by an older version) is no note.
+if (!finite _own || {!finite _set}) then {
+    _own = 1;
+    _set = -1;
+};
 
 private _foreign = _set < 0 || {abs (_current - _set) > COEF_MARGIN * (_set max 1)};
 
@@ -92,6 +99,9 @@ if (_ace) then {
 };
 
 private _want = _scale * _own * ((1 + _virtual / VANILLA_SOLDIER_LOAD) max 0);
+
+// Another mod's virtual load or note that is no finite number: no value is better than NaN in the engine.
+if (!finite _want) exitWith {false};
 
 if (!_foreign && {abs (_current - _want) <= COEF_MARGIN * (_want max 1)}) exitWith {false};
 
