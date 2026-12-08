@@ -52,6 +52,13 @@
         <Key ID="STR_aio_storage_Setting_AiKeepSurplus_Desc">
             <English>An AI's items that fit no cell go to another of its containers,\nelse stay in its inventory as surplus - never dropped or removed,\nalso not by ACE Arsenal.</English>
         </Key>
+        <Key ID="STR_aio_storage_Setting_BackpackInBackpack">
+            <English>Backpacks in backpacks</English>
+        </Key>
+        <Key ID="STR_aio_storage_Setting_BackpackInBackpack_Desc">
+            <English>A backpack goes into a backpack when it fits its cells - a static weapon's bag, a spare one,
+a full one too, which keeps what it holds. Off, as in the game's own inventory.</English>
+        </Key>
         <Key ID="STR_aio_storage_Setting_ContainerTable">
             <English>Container sizes</English>
         </Key>

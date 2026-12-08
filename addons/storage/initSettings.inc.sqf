@@ -52,6 +52,16 @@
     }
 ] call EFUNC(main,addSetting);
 
+// The same for everyone, like the cells: the machine that moves an item asks it, and the one that carries the move
+// out asks again (fnc_backpackIntoBackpack). On, a backpack goes into a backpack - a static weapon's bag, a spare
+// one, a full one too: it takes its own cells. Off, as the engine's own inventory, a backpack only goes elsewhere.
+[
+    QGVAR(backpackInBackpack),
+    "CHECKBOX",
+    [LLSTRING(Setting_BackpackInBackpack), LLSTRING(Setting_BackpackInBackpack_Desc)],
+    false
+] call EFUNC(main,addSetting);
+
 // The same for everyone: an AI's loadout (a mission's, Zeus's, one set in ACE Arsenal) is never thinned out. What
 // lies on no cell first goes to any other of the unit's containers with room - both ways (op "migrate" with
 // "wide", fnc_requestMigrate) - and what fits none stays in its inventory as surplus: ACE Arsenal on an AI

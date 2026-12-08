@@ -54,7 +54,7 @@ if (_ground && {isNull _vehicle} && {([_unit] call FUNC(groundPos)) isEqualTo []
 // A uniform, vest or backpack never goes into itself, or into anything lying in it.
 if (_container && {!isNull _inside} && {[_to, _inside] call FUNC(liesIn)}) exitWith {"IntoItself"};
 
-// A backpack never goes into a backpack.
+// A backpack into a backpack only where the server allows it (fnc_backpackIntoBackpack).
 if (_container && {[_to, _entry] call FUNC(backpackIntoBackpack)}) exitWith {"NoBackpack"};
 
 // Nothing may land beside the grid: with no cell given it needs a free spot.

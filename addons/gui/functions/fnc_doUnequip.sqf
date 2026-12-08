@@ -8,8 +8,8 @@
  *
  * Checked here first, so the hint says at once what this machine can tell: a living person's gear as
  * the settings say and while in reach (fnc_checkTouch) - their machine asks again -, a uniform, vest or
- * backpack never into itself or into anything lying in it, a backpack never into a backpack
- * (aio_storage_fnc_backpackIntoBackpack), a free spot when no cell is given. The radio slot ACRE2 keeps for itself comes off never
+ * backpack never into itself or into anything lying in it, a backpack into a backpack only where the server allows
+ * it (aio_storage_fnc_backpackIntoBackpack), a free spot when no cell is given. The radio slot ACRE2 keeps for itself comes off never
  * (aio_compat_acre_fnc_isFixedSlot - only when that addon is loaded).
  *
  * "ground" is the surface under the feet, or the vehicle's cargo while seated. A ground pile the window
@@ -87,7 +87,7 @@ if (_to isEqualType objNull) then {
         _why = "IntoItself";
     };
 
-    // A backpack never goes into a backpack, and with nobody saying where it needs a free spot.
+    // A backpack into a backpack only where the server allows it, and with nobody saying where it needs a free spot.
     if ([_to, _entry] call EFUNC(storage,backpackIntoBackpack)) exitWith {
         _why = "NoBackpack";
     };

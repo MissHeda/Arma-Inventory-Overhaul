@@ -4,6 +4,14 @@ All notable changes to Enhanced Inventory. The format follows [Keep a Changelog]
 
 ## 0.7.40 - beta
 
+### Added
+
+- Server setting "Backpacks in backpacks" (`aio_storage_backpackInBackpack`, off by default; setup wizard, General page,
+  Containers): a backpack goes into a backpack when it fits the cells - a static weapon's or a drone's bag, a spare
+  one, a full one too, which keeps what it holds (it takes its own cells, what it holds takes none of the outer
+  one's). A backpack still never goes into itself or into a bag lying in it. Off, as before and as in the game's own
+  inventory.
+
 ### Changed
 
 - A setup (rules text) may now be up to 1 000 000 characters and 20 000 statements long (was 262 144 and 5 000), for
