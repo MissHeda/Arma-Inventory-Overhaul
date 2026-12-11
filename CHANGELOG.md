@@ -26,6 +26,12 @@ All notable changes to Enhanced Inventory. The format follows [Keep a Changelog]
 
 ### Fixed
 
+- Antistasi's arsenal (JNA) deleted what the soldier carried beyond the engine's load limit of his uniform, vest or
+  backpack as it opened (ItsNotHardItsEZ, Discord): opening rebuilds the three containers up to that limit. What was
+  turned down is now put back once JNA is open (`aio_compat_antistasi_arsenal_fnc_keepLoad`); magazines came through
+  before as well.
+- Swapping your own vest, uniform or backpack with a body's made you search your own old one again on the body
+  (Cplhardcore, Steam): what the player takes off stays known to him wherever it lands.
 - A setup (rules text) longer than 20 000 characters could not be brought in or taken out: Import cut what was pasted
   at 20 000 characters, mid-statement, and Export's Copy copied only the first 20 000. Since 0.6.1 a setup may have up
   to 262 144 characters; the wizard's text boxes now take that whole (and more, so a text that is too long still gets
