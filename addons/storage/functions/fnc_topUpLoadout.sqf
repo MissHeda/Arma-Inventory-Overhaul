@@ -18,6 +18,8 @@
  * 0: Unit <OBJECT>
  * 1: The loadout, as getUnitLoadout gives it <ARRAY>
  * 2: Called in the very frame the loadout was set, before anything could change the new containers <BOOL> (default: false)
+ * 3: Kits too: a kit whose very instance class the unit no longer carries anywhere is put back as it was - for a
+ *    rebuild that kept the kits' classes but dropped them for the load (Antistasi's arsenal) <BOOL> (default: false)
  *
  * Return Value:
  * How many things were added <NUMBER>
@@ -28,7 +30,7 @@
  * Public: No
  */
 
-params [["_unit", objNull, [objNull]], ["_loadout", [], [[]]], ["_fresh", false, [false]]];
+params [["_unit", objNull, [objNull]], ["_loadout", [], [[]]], ["_fresh", false, [false]], ["_kits", false, [false]]];
 
 if (isNull _unit || {!local _unit} || {count _loadout < 6}) exitWith {0};
 
@@ -137,7 +139,13 @@ private _readList = {
             private _mass = (([_class] call (missionNamespace getVariable ["aio_items_fnc_getInfo", {createHashMap}])) getOrDefault ["configMass", 0]) max 0;
             private _turnedDown = _maxLoad <= 0 || {_room < _mass} || {_room < 0.1 * _maxLoad};
 
-            if (_missing > 0 && {_turnedDown} && {!_isKit}) then {
+            // A kit put back only when asked, and only one the unit no longer carries anywhere: one that moved to another
+            // of his containers would be there twice.
+            if (_isKit && {_kits}) then {
+                _missing = [0, 1] select ((((uniformItems _unit) + (vestItems _unit) + (backpackItems _unit)) findIf {_x == _class}) < 0);
+            };
+
+            if (_missing > 0 && {_turnedDown} && {!_isKit || {_kits}}) then {
                 switch (_kind) do {
                     case 2: {
                         if (isClass (configFile >> "CfgWeapons" >> (_what select 0))) then {
