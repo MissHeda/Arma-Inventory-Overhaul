@@ -55,7 +55,8 @@ if ((uiNamespace getVariable ["jn_type", ""]) isNotEqualTo "arsenal" || {uiNames
         };
     } forEach [3, 4, 5];
 
-    private _added = [_center, _wanted] call EFUNC(storage,topUpLoadout);
+    // Kits of Enhanced First Aid Kits too: the rebuild keeps their instance classes, so the very kit goes back in.
+    private _added = [_center, _wanted, false, true] call EFUNC(storage,topUpLoadout);
 
     if (_added > 0) then {
         INFO_1("Antistasi's arsenal opened: %1 things its rebuild turned down for the load were put back.",_added);

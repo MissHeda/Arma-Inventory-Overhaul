@@ -2,6 +2,14 @@
 
 All notable changes to Enhanced Inventory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.7.42 - beta
+
+### Fixed
+
+- Antistasi's arsenal still deleted the kits of Enhanced First Aid Kits (IFAK, AFAK, MFAK, MFAK+, Narcotics box) that
+  were over the load limit when it opened (ItsNotHardItsEZ, Discord): the fix of 0.7.41 left kits out on purpose. The
+  very kit, with its contents, now goes back as well - only when the soldier no longer carries it anywhere.
+
 ## 0.7.41 - beta
 
 ### Added
