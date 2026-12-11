@@ -2,7 +2,7 @@
 
 All notable changes to Enhanced Inventory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## 0.7.40 - beta
+## 0.7.41 - beta
 
 ### Added
 
@@ -18,11 +18,6 @@ All notable changes to Enhanced Inventory. The format follows [Keep a Changelog]
   servers that give every magazine and round its own rule. The wizard's text boxes take 4 194 304 characters, so a
   text that is too long still arrives whole. Reading scales with the length: a setup four times as long takes about
   four times as long to open, apply and save in the wizard.
-- The setup wizard with a large setup: it reads each rules text once while it is open instead of again for every
-  page, change and save, and the list of changes shows the first 100 in words and counts the rest. Measured at 250 000
-  characters (3 116 rules): opening 4.5 s to 1.8 s, Replace 4.5 s to 2.3 s, Save 3.6 s to 1.4 s, Undo 3.8 s to 1.0 s,
-  the General page 1.9 s to 0.5 s. The Containers page still takes about a second at that size: the items' rules are
-  asked one by one.
 
 ### Fixed
 
@@ -32,13 +27,26 @@ All notable changes to Enhanced Inventory. The format follows [Keep a Changelog]
   before as well.
 - Swapping your own vest, uniform or backpack with a body's made you search your own old one again on the body
   (Cplhardcore, Steam): what the player takes off stays known to him wherever it lands.
+- A player who died in a vehicle got a script error in `fnc_soldierLoad` (`setUnitTrait ["loadCoef", NaN]`): the
+  engine gives a dead body's load trait as NaN. Dead units are left alone now, and a trait, note or ACE virtual load
+  that is no finite number is never written back.
+
+## 0.7.40 - beta
+
+### Changed
+
+- The setup wizard with a large setup: it reads each rules text once while it is open instead of again for every
+  page, change and save, and the list of changes shows the first 100 in words and counts the rest. Measured at 250 000
+  characters (3 116 rules): opening 4.5 s to 1.8 s, Replace 4.5 s to 2.3 s, Save 3.6 s to 1.4 s, Undo 3.8 s to 1.0 s,
+  the General page 1.9 s to 0.5 s. The Containers page still takes about a second at that size: the items' rules are
+  asked one by one.
+
+### Fixed
+
 - A setup (rules text) longer than 20 000 characters could not be brought in or taken out: Import cut what was pasted
   at 20 000 characters, mid-statement, and Export's Copy copied only the first 20 000. Since 0.6.1 a setup may have up
   to 262 144 characters; the wizard's text boxes now take that whole (and more, so a text that is too long still gets
   the "too long" note instead of being cut), Copy copies the whole text, and the class list import gets the same room.
-- A player who died in a vehicle got a script error in `fnc_soldierLoad` (`setUnitTrait ["loadCoef", NaN]`): the
-  engine gives a dead body's load trait as NaN. Dead units are left alone now, and a trait, note or ACE virtual load
-  that is no finite number is never written back.
 - Import's Add and Replace raised a script error (`_values` undefined) whenever the pasted text held no server
   settings; the import itself still went through.
 
