@@ -4,3 +4,4 @@ PREP(rowClass);
 PREP(available);
 PREP(census);
 PREP(settle);
+PREP(keepLoad);

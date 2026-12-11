@@ -29,4 +29,12 @@ if !(isClass (configFile >> "CfgPatches" >> "A3A_jeroen_arsenal")) exitWith {
     ["settle", FUNC(settle)]
 ]] call EFUNC(arsenal,registerPool);
 
+// Opening rebuilds the soldier's containers up to their maximumLoad: what was over is put back (fnc_keepLoad).
+if (hasInterface) then {
+    [missionNamespace, "arsenalPreOpen", {
+        params ["", ["_center", objNull, [objNull]]];
+        [_center] call FUNC(keepLoad);
+    }] call BIS_fnc_addScriptedEventHandler;
+};
+
 ADDON = true;

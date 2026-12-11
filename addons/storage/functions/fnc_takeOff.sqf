@@ -86,12 +86,27 @@ private _payload = switch (true) do {
         };
         private _id = _state param [0, "", [""]];
 
-        if (_id isEqualTo "" && {_source isNotEqualTo ""}) then {
+        // The player's own: what he wore he knows, wherever it lands - on a body he swapped it with, in a crate, on
+        // the ground. Without this it would be sealed on a body (nothing known of it) and he would search his own vest.
+        private _mine = _source isEqualTo "" && {_unit in [player, missionNamespace getVariable ["ACE_player", player]]};
+
+        if (_id isEqualTo "" && {_source isNotEqualTo "" || {_mine}}) then {
             _id = format ["%1:%2:%3", clientOwner, round (diag_tickTime * 1000), round random 1e6];
         };
 
         if (_id isNotEqualTo "") then {
             _worn setVariable [QGVAR(searchState), [_id, _source]];
+        };
+
+        if (_mine && {!isNil QEGVAR(gui,searchMemory)}) then {
+            private _known = createHashMap;
+
+            {
+                private _key = toLowerANSI (_x getOrDefault ["class", ""]);
+                _known set [_key, (_known getOrDefault [_key, 0]) + 1];
+            } forEach ([_worn] call FUNC(getContents));
+
+            EGVAR(gui,searchMemory) set [_id, createHashMapFromArray [["known", _known], ["unsealed", true]]];
         };
 
         private _snapshot = [_worn, _class] call FUNC(snapshot);
