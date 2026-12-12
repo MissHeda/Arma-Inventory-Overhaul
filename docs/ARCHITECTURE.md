@@ -2492,8 +2492,9 @@ they are **taken out**, not left in or moved on, and the player is asked first.
   follow-up in the frame-later pass). Nothing else is ever taken out.
 - **List drag.** The list's own `MouseButtonDown` handler (`fnc_onListPress`) notes a left press on its rows - not on the scroll
   bar's 6 %, not on ACE's "-"/"+" (IDC 101/102, shown and not faded) - with where, Shift, the frame and **the row**, worked out
-  there: `row = floor((pressY - listY + offset) / rowH)`, `offset = clamp(ctrlScrollValues select 0, 0, 1) * max(0, rows * rowH -
-  listH)`, `rowH` the config's `rowHeight`, else its `sizeEx` (ACE leaves `rowHeight` at RscListNBox's 0; both may be expressions,
+  there: `row = floor((pressY - listY + offset) / rowH)`, `offset = clamp(ctrlScrollValues select 0, 0, 1) * max(0, rows -
+  floor(listH / rowH)) * rowH` - the engine scrolls until the last row is the lowest of those that fit whole (measured in the
+  vanilla cargo list: 57 rows, 23.9 fit, top row 34 at the end and 17 halfway; `rows * rowH - listH` was up to a row short), `rowH` the config's `rowHeight`, else its `sizeEx` (ACE leaves `rowHeight` at RscListNBox's 0; both may be expressions,
   evaluated), else `ACE_ROW_SIZE`; a row past the last is -1. The frame hook starts the drag once the mouse moved more than
   `LIST_DRAG_PX` 5 screen pixels **in any direction** with the button held (the list scrolls by wheel and bar, so up/down is a drag
   too; the engine's `DRAG_THRESHOLD` is 6-9 px at 1080p), and does not drop the press in its own frame or the next for a button
@@ -2683,6 +2684,23 @@ stock's terms) and `settle [before, after]` (take what came in, give back what w
   the arsenal (this one included) through `jn_fnc_arsenal "UpdateItemRemove"` / `"UpdateItemAdd"`, as JNA's own buttons do.
   Two players taking the last of a stock at the same moment can both get it, exactly as with JNA's own "+". The setting
   `aio_compat_antistasi_arsenal_panel` (server, on) answers `panel`.
+- **Loading a saved loadout** (`jn_fnc_arsenal_loadInventory`, called by the template dialog's button, double click and Enter)
+  is this addon's `fnc_loadInventory` (CfgFunctions `JN >> JNA >> arsenal_loadInventory`, merged with JNA's empty class as in
+  `compat_antistasi`): JNA's file run through `aio_compat_antistasi_fnc_patched` (key `jnaLoadInventory`) with its three
+  `player addItemToUniform / Vest / Backpack _item` replaced by `fnc_addLoaded [player, slot, class]`. JNA books what it
+  takes from the stock before it adds it, and the engine's commands stop at `maximumLoad`, so a loadout saved fuller than the
+  load came back short with the stock debited. `fnc_addLoaded` asks the engine first; when nothing arrived and the
+  container's load has no room for the item's config mass, it adds with the cargo command for its kind (magazine
+  `addMagazineAmmoCargo` full, `Bag_Base` `addBackpackCargoGlobal`, weapon `addWeaponCargoGlobal`, else `addItemCargoGlobal`);
+  with room by the load it asks the engine once more - JNA runs scheduled over several frames, and `aio_storage_fnc_liftLoad`
+  may lift the new container in between. JNA's own magazines (`addMagazineAmmoCargo`) never stopped at the load. Before and
+  after the run `aio_arsenal_fnc_loadoutReset` (also the `CBA_loadoutSet` handler's) drops the noted places and loadout and
+  holds `fnc_stageOverflow` and the top-up of `fnc_keepPlaces` still: `LOAD_QUIET_FRAMES` (600) during the run, then
+  `LOADOUT_QUIET_FRAMES`; afterwards `keepNested "start"` and `biSeen = []` as `fnc_keepLoad` does.
+- **The template dialog** (Save / Load, IDC 35919, shown by its fade): `aio_arsenal_fnc_templateShown`. While it is up
+  `fnc_isOver` answers false and `fnc_onFrame` gives the sink no focus and moves a focus outside the dialog to its name
+  field (35020, enabled for Save) or its list (35119) - the engine draws the focused control's group on top, and the panel
+  lay over the dialog's buttons.
 
 ## 6. Setup wizard (setup)
 

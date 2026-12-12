@@ -6,6 +6,7 @@ PREP(onClosed);
 PREP(selected);
 PREP(panelRect);
 PREP(isOver);
+PREP(templateShown);
 
 // The hook table the inventory's engine is attached with, and the hooks themselves
 PREP(hooks);
@@ -46,6 +47,7 @@ PREP(removeKind);
 // Following ACE's adds and removals: what the container held, what had no room, ACE's list kept right
 PREP(countAll);
 PREP(keepPlaces);
+PREP(loadoutReset);
 PREP(keepNested);
 PREP(stageOverflow);
 PREP(snapshot);

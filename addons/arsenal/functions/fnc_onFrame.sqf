@@ -45,6 +45,11 @@
  * against the wheel's own step (fnc_onWheel). A move into or out of the staging space tells ACE once
  * the count in the container changed (fnc_onDrop): its list, load bar and event, as after a removal.
  *
+ * While the vanilla arsenal's Save / Load dialog is up (fnc_templateShown) the focus is the dialog's: the panel's sink
+ * does not take it, and a control outside the dialog that has it - the sink from before the dialog opened, a tile that
+ * was clicked - gives it to the dialog's name field or list, so the engine draws the dialog over the panel and not the
+ * panel over its buttons.
+ *
  * A build ACE's events asked for while something was held (fnc_settle) comes once it is let go.
  *
  * Arguments:
@@ -197,9 +202,24 @@ if (GVAR(collapsed) && {GVAR(listDragClass) isNotEqualTo ""}) then {
 // ----- The focus, away from ACE's list while the panel is used - not from a field (2) or a sort bar (4) -----
 private _focus = focusedCtrl _display;
 private _sink = uiNamespace getVariable [QGVAR(focusSink), controlNull];
+// The vanilla arsenal's Save / Load dialog keeps the focus while it is up, so it is drawn over the panel.
+private _template = [_display] call FUNC(templateShown);
+
+if (_template && {!_holding}) then {
+    private _group = _display displayCtrl BI_IDC_TEMPLATE;
+
+    if (isNull _focus || {_focus isNotEqualTo _group && {(ctrlParentControlsGroup _focus) isNotEqualTo _group}}) then {
+        private _name = _display displayCtrl BI_IDC_TEMPLATE_NAME;
+        private _target = [_display displayCtrl BI_IDC_TEMPLATE_LIST, _name] select (!isNull _name && {ctrlEnabled _name});
+
+        if (!isNull _target) then {
+            ctrlSetFocus _target;
+        };
+    };
+};
 
 if (
-    !isNull _sink && {_focus isNotEqualTo _sink}
+    !_template && {!isNull _sink} && {_focus isNotEqualTo _sink}
     && {isNull _focus || {!(ctrlType _focus in [2, 4])}}
     && {EGVAR(gui,dragging) || {inputMouse 0 == 0 && {inputMouse 1 == 0} && {[_mouse] call FUNC(isOver)}}}
 ) then {
@@ -213,7 +233,7 @@ if (
 private _tip = uiNamespace getVariable [QEGVAR(gui,tipShown), controlNull];
 
 if (
-    !isNull _sink && {_focus isEqualTo _sink} && {!_holding} && {inputMouse 0 == 0 && {inputMouse 1 == 0}}
+    !_template && {!isNull _sink} && {_focus isEqualTo _sink} && {!_holding} && {inputMouse 0 == 0 && {inputMouse 1 == 0}}
     && {isNull (uiNamespace getVariable [QGVAR(confirm), controlNull])}
     && {!([_mouse] call FUNC(isOver))}
     && {isNull _tip || {!ctrlShown _tip}} && {(uiNamespace getVariable [QEGVAR(gui,menu), []]) isEqualTo []}

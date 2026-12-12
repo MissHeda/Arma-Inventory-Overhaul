@@ -58,6 +58,11 @@
 #define BI_IDC_MINUS 992
 #define BI_IDC_PLUS 993
 #define BI_IDC_LOAD 991
+// The vanilla arsenal's Save / Load dialog (IDC_RSCDISPLAYARSENAL_TEMPLATE_TEMPLATE, _EDITNAME, _VALUENAME of BI's
+// defineResinclDesign.inc): its group, the name field of Save and the list of saved loadouts (fnc_templateShown).
+#define BI_IDC_TEMPLATE 35919
+#define BI_IDC_TEMPLATE_NAME 35020
+#define BI_IDC_TEMPLATE_LIST 35119
 #define BI_TAB_UNIFORM 3
 #define BI_TAB_VEST 4
 #define BI_TAB_BACKPACK 5
