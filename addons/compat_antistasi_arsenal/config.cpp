@@ -16,7 +16,8 @@ class CfgPatches {
         requiredAddons[] = {
             "cba_main",
             "aio_main",
-            "aio_arsenal"
+            "aio_arsenal",
+            "aio_compat_antistasi"
         };
         author = "Miss Heda";
         url = ECSTRING(main,URL);
@@ -25,3 +26,17 @@ class CfgPatches {
 };
 
 #include "CfgEventHandlers.hpp"
+
+// JNA's own function pointed at this addon's, as aio_compat_antistasi does for Antistasi's (its config.cpp says how the
+// class merges whichever addon loads first): it runs JNA's file with its three adds into the containers changed
+// (fnc_loadInventory). Without Antistasi it is never called.
+//   jn_fnc_arsenal_loadInventory    a saved loadout fuller than the engine's load allows arrives whole
+class CfgFunctions {
+    class JN {
+        class JNA {
+            class arsenal_loadInventory {
+                file = QPATHTOF(functions\fnc_loadInventory.sqf);
+            };
+        };
+    };
+};

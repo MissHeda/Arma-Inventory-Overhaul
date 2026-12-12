@@ -8,5 +8,11 @@
 #define JNA_TAB_CARGOMAG 21
 #define JNA_TAB_CARGOMAGALL 26
 
+// JNA's file that loads a saved loadout, as this addon runs it (fnc_loadInventory).
+#define JNA_FILE_LOADINVENTORY "\x\A3A\addons\jeroen_arsenal\JNA\fn_arsenal_loadInventory.sqf"
+// How long the grid panel keeps still while JNA loads a saved loadout, at most (fnc_loadInventory): its file runs
+// scheduled, a few frames as a rule; should it break off, the panel goes on after this many frames.
+#define LOAD_QUIET_FRAMES 600
+
 // One empty list per tab, as JNA's jna_dataList and jn_fnc_arsenal_cargoToArray have them.
 #define JNA_EMPTY [[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]]

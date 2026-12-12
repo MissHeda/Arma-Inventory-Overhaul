@@ -2,6 +2,19 @@
 
 All notable changes to Enhanced Inventory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.7.43 - beta
+
+### Fixed
+
+- Antistasi's arsenal loaded a saved loadout without what was over the engine's load limit - and still took it from the
+  rebels' stock (ItsNotHardItsEZ, Discord). What the engine turns down for its load is now added all the same; what
+  the stock does not have is still left out and reported, as before.
+- The vanilla arsenal's (and Antistasi's) Save / Load window was hidden behind the panel once the mouse had been over
+  the panel, its Save and Delete buttons out of reach (ItsNotHardItsEZ, Discord). While it is open the panel leaves it
+  the mouse and the keyboard.
+- Dragging from a long arsenal list scrolled far down took the item one row above the one pressed (ItsNotHardItsEZ,
+  Discord). The row is now worked out the way the game scrolls its lists.
+
 ## 0.7.42 - beta
 
 ### Fixed

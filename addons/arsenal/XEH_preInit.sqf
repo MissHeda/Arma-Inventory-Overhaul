@@ -196,12 +196,7 @@ if (hasInterface) then {
         };
 
         if (GVAR(attached) && {_unit isEqualTo (missionNamespace getVariable [QACEGVAR(arsenal,center), objNull])}) then {
-            GVAR(kept) = [];
-            GVAR(keptAt) = 0;
-            GVAR(keptLoadout) = [];
-            GVAR(loadoutFrame) = diag_frameNo + LOADOUT_QUIET_FRAMES;
-
-            [] call FUNC(settle);
+            [] call FUNC(loadoutReset);
         };
     }] call CBA_fnc_addEventHandler;
 

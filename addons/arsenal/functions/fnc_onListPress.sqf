@@ -16,20 +16,19 @@
  * The row is worked out here, from where the press is, and not read from the list: this handler runs
  * before the list moves its selection to the row pressed, so lnbCurSelRow still names the row picked
  * before (or none), and in the frames after it the selection may follow the mouse down the list. The
- * rows are all as high as the list's config says, and the list is scrolled by a share of what its rows
- * reach past its height:
- *
- *     content  = rows * rowH                       how high all rows are
- *     range    = max(0, content - listH)           how far it can scroll
- *     offset   = clamp(scroll, 0, 1) * range       what lies above its top edge (ctrlScrollValues
+ * rows are all as high as the list's config says, and the list scrolls until its last row is the lowest of
+ * the rows that fit whole:
+ *     fit      = floor(listH / rowH)               rows that fit whole
+ *     offset   = clamp(scroll, 0, 1) * max(0, rows - fit) * rowH
+ *                                                  what lies above its top edge (ctrlScrollValues
  *                                                  select 0, a share 0 to 1 - or -1 with no bar)
  *     row      = floor((pressY - listY + offset) / rowH)
- *
- * By hand, at 1080p (ACE's row 7 of its grid units of 4 px, 28 px): 100 rows in a list 944 px high,
- * scrolled to the middle (0.5). content 2800 px, range 1856, offset 928 - row 33 (924 to 952) shows
- * its lowest 24 px at the top. A press 100 px under the top: (100 + 928) / 28 = 36.7, row 36 - the
- * fourth row seen, 80 to 108 px from the top. Unscrolled, the same press is row 3.
- *
+ * Measured in the vanilla arsenal's cargo list (57 rows, 23.9 fit): top row 34 at the end, 17 halfway. The
+ * rows' height less the list's, as before, came up to a row short far down a long list.
+ * By hand, at 1080p (ACE's row 7 of its grid units of 4 px, 28 px): 100 rows in a list 944 px high (33
+ * fit), scrolled to the middle (0.5): offset 0.5 * 67 * 28 = 938 px - row 33 (924 to 952) shows its lowest
+ * 14 px at the top. A press 100 px under the top: (100 + 938) / 28 = 37.07, row 37. Unscrolled, the same
+ * press is row 3.
  * A row past the last - the blank area under a short list - is noted as none (-1): fnc_listDrag then
  * takes the row the list picked since the press, if it picked one.
  *
@@ -113,7 +112,12 @@ if (_rowH <= 0) then {
     _list setVariable [QGVAR(rowHeight), _rowH];
 };
 
-private _offset = ((((ctrlScrollValues _list) select 0) max 0) min 1) * ((_rows * _rowH - _listH) max 0);
+// How far the list is scrolled. The engine scrolls it until the last row is the lowest of the rows that fit whole: its
+// top row then is the number of rows less the whole rows the list's height holds, not the rows' height less the list's
+// (measured in the vanilla arsenal's cargo list, 57 rows of which 23.9 fit: top row 34 at the end, 17 halfway). The
+// row of a press far down a long list was otherwise found up to a whole row too high (ItsNotHardItsEZ, Discord 2026-12-12).
+private _fit = floor ((_listH / _rowH) + 0.001);
+private _offset = ((((ctrlScrollValues _list) select 0) max 0) min 1) * ((_rows - _fit) max 0) * _rowH;
 private _row = floor ((_mouseY - _listY + _offset) / _rowH);
 
 if (_row >= _rows) then {

@@ -3,7 +3,7 @@
  * Author: Miss Heda
  * Whether a point of the screen lies on the panel - the grid's column and the hint line under it - as the
  * last build drew it (fnc_layout). With no panel drawn, nowhere - nor while the question of
- * fnc_confirmClose is up.
+ * fnc_confirmClose or the vanilla arsenal's Save / Load dialog (fnc_templateShown) is up.
  *
  * Arguments:
  * 0: Point [x, y] <ARRAY> (default: the mouse)
@@ -23,6 +23,9 @@ if (GVAR(panelRect) isEqualTo []) exitWith {false};
 
 // Nowhere while the question of fnc_confirmClose is up: the panel waits for its answer.
 if !(isNull (uiNamespace getVariable [QGVAR(confirm), controlNull])) exitWith {false};
+
+// Nor while the vanilla arsenal's Save / Load dialog is up: it lies under the panel's column, and the mouse is its own.
+if ([] call FUNC(templateShown)) exitWith {false};
 
 _point params ["_pointX", "_pointY"];
 GVAR(panelRect) params ["_left", "_top", "_width", "_height"];
