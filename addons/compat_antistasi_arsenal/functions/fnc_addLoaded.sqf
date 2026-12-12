@@ -7,11 +7,11 @@
  * then, so a loadout saved fuller than the engine allows came back short and the stock paid for what never arrived
  * (ItsNotHardItsEZ, Discord 2026-12-12).
  *
- * The engine's command first, as JNA does it. Only when nothing arrived and the container's load has no room for the
- * thing's mass - turned down for the load, not for another reason - it is added with the cargo commands, which ignore
- * the load. With room by the load the engine's command is tried once more: the server may have lifted the load of the
- * new container in between (aio_storage_fnc_liftLoad), as JNA loads scheduled. The layout places it as anything;
- * what has no cells moves on like any overflow.
+ * The engine's command first, as JNA does it, and once more when nothing arrived: the server may have lifted the
+ * load of the new container in between (aio_storage_fnc_liftLoad), as JNA loads scheduled, over several frames. Turned
+ * down twice, it is added with the cargo commands, which ignore the load - whatever the engine's reason: JNA has taken
+ * it from the stock already, and a saved loadout only holds what lay in that container. The layout places it as
+ * anything; what has no cells moves on like any overflow.
  *
  * Arguments:
  * 0: The soldier <OBJECT>
@@ -35,33 +35,23 @@ private _fnc_count = {
     count ([uniformItems _unit, vestItems _unit, backpackItems _unit] select (_slot min 2))
 };
 
-private _before = call _fnc_count;
+private _fnc_engine = {
+    private _before = call _fnc_count;
 
-switch (_slot) do {
-    case 0: {_unit addItemToUniform _class};
-    case 1: {_unit addItemToVest _class};
-    default {_unit addItemToBackpack _class};
-};
-
-if ((call _fnc_count) > _before) exitWith {false};
-
-private _container = [uniformContainer _unit, vestContainer _unit, backpackContainer _unit] select (_slot min 2);
-
-if (isNull _container) exitWith {false};
-
-private _mass = (([_class] call EFUNC(items,getInfo)) getOrDefault ["configMass", 0]) max 0;
-
-// Room by the load now: the engine turned it down for another reason - or the server lifted the new container's load
-// (aio_storage_fnc_liftLoad) since; JNA runs scheduled, over several frames. Asked once more, as JNA would have.
-if ((maxLoad _container) - (loadAbs _container) >= _mass) exitWith {
     switch (_slot) do {
         case 0: {_unit addItemToUniform _class};
         case 1: {_unit addItemToVest _class};
         default {_unit addItemToBackpack _class};
     };
 
-    false
+    (call _fnc_count) > _before
 };
+
+if (call _fnc_engine) exitWith {false};
+
+private _container = [uniformContainer _unit, vestContainer _unit, backpackContainer _unit] select (_slot min 2);
+
+if (isNull _container || {call _fnc_engine}) exitWith {false};
 
 private _added = true;
 

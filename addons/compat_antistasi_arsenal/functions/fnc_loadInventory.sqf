@@ -10,10 +10,7 @@
  * The soldier's three containers are new objects afterwards. The grid panel, when it is open, takes them as a loadout
  * that was set (aio_arsenal_fnc_loadoutReset): the places and contents noted before are dropped - or the next look
  * would put back what the old gear held, which JNA has just returned to the stock -, nothing is moved out for a few
- * frames, and what is there now counts as what the arsenal showed. The same before the load: JNA's file runs
- * scheduled, over several frames, and the panel's look in between saw the containers swapped and put back what it had
- * noted of the old gear - one more of it taken from the stock. Until the load is through (at most LOAD_QUIET_FRAMES
- * frames, should it break off) nothing is noted, put back or moved out.
+ * frames, and what is there now counts as what the arsenal showed.
  *
  * Arguments:
  * As jn_fnc_arsenal_loadInventory: the loadout's name <STRING>
@@ -23,14 +20,6 @@
  *
  * Public: No
  */
-
-if (hasInterface) then {
-    [] call EFUNC(arsenal,loadoutReset);
-
-    if (EGVAR(arsenal,attached)) then {
-        EGVAR(arsenal,loadoutFrame) = diag_frameNo + LOAD_QUIET_FRAMES;
-    };
-};
 
 private _result = _this call (["jnaLoadInventory", JNA_FILE_LOADINVENTORY, [
     ["player addItemToUniform _item", format ["[player, 0, _item] call %1", QFUNC(addLoaded)]],
@@ -45,6 +34,12 @@ if (hasInterface) then {
     };
 
     EGVAR(arsenal,biSeen) = [];
+
+    // What the containers hold now is what the arsenal shows: the next look takes nothing of it for an add of its own
+    // (fnc_reconcile), and nothing is charged to the stock twice (as fnc_keepLoad).
+    if (EGVAR(arsenal,attached)) then {
+        [] call EFUNC(arsenal,snapshot);
+    };
 
     [] call EFUNC(arsenal,loadoutReset);
 };

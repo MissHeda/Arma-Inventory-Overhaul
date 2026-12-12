@@ -2689,14 +2689,15 @@ stock's terms) and `settle [before, after]` (take what came in, give back what w
   `compat_antistasi`): JNA's file run through `aio_compat_antistasi_fnc_patched` (key `jnaLoadInventory`) with its three
   `player addItemToUniform / Vest / Backpack _item` replaced by `fnc_addLoaded [player, slot, class]`. JNA books what it
   takes from the stock before it adds it, and the engine's commands stop at `maximumLoad`, so a loadout saved fuller than the
-  load came back short with the stock debited. `fnc_addLoaded` asks the engine first; when nothing arrived and the
-  container's load has no room for the item's config mass, it adds with the cargo command for its kind (magazine
-  `addMagazineAmmoCargo` full, `Bag_Base` `addBackpackCargoGlobal`, weapon `addWeaponCargoGlobal`, else `addItemCargoGlobal`);
-  with room by the load it asks the engine once more - JNA runs scheduled over several frames, and `aio_storage_fnc_liftLoad`
-  may lift the new container in between. JNA's own magazines (`addMagazineAmmoCargo`) never stopped at the load. Before and
-  after the run `aio_arsenal_fnc_loadoutReset` (also the `CBA_loadoutSet` handler's) drops the noted places and loadout and
-  holds `fnc_stageOverflow` and the top-up of `fnc_keepPlaces` still: `LOAD_QUIET_FRAMES` (600) during the run, then
-  `LOADOUT_QUIET_FRAMES`; afterwards `keepNested "start"` and `biSeen = []` as `fnc_keepLoad` does.
+  load came back short with the stock debited. `fnc_addLoaded` asks the engine, and once more when nothing arrived
+  (JNA runs scheduled over several frames, and `aio_storage_fnc_liftLoad` may lift the new container in between); turned
+  down twice, it adds with the cargo command for its kind (magazine `addMagazineAmmoCargo` full, `Bag_Base`
+  `addBackpackCargoGlobal`, weapon `addWeaponCargoGlobal`, else `addItemCargoGlobal`) - JNA has booked it already. JNA's own magazines (`addMagazineAmmoCargo`) never stopped at the load. After the
+  run, as `fnc_keepLoad` does: `keepNested "start"`, `biSeen = []`, `fnc_snapshot` (the containers' contents are what the
+  arsenal shows, so `fnc_reconcile` books nothing of them to the stock again) and `aio_arsenal_fnc_loadoutReset` (also the
+  `CBA_loadoutSet` handler's: noted places and loadout dropped, `fnc_stageOverflow` and the top-up of `fnc_keepPlaces` held
+  for `LOADOUT_QUIET_FRAMES`, then `fnc_settle`). Tested in JNA's own arsenal (box, `jn_type "arsenal"`, stock adapter on),
+  scheduled and unscheduled: the stock moves by exactly what JNA booked.
 - **The template dialog** (Save / Load, IDC 35919, shown by its fade): `aio_arsenal_fnc_templateShown`. While it is up
   `fnc_isOver` answers false and `fnc_onFrame` gives the sink no focus and moves a focus outside the dialog to its name
   field (35020, enabled for Save) or its list (35119) - the engine draws the focused control's group on top, and the panel
