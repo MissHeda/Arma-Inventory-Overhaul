@@ -58,6 +58,11 @@ GVAR(layoutKeys) = createHashMap;
 // stack multiplier reaches (fnc_stackFor).
 GVAR(stackRoomy) = createHashMap;
 
+// Whether a class that does not stack by the rules may share a tile in such a holder (the setting "Stack single
+// items in crates and vehicles", fnc_stackFor), lowercase class -> BOOL: everything but the kinds that are always
+// alone on a tile (KINDS_SINGLE). The kind is the config's, so it is worked out once per class.
+GVAR(stackSingles) = createHashMap;
+
 // What a weapon takes in one slot, "weapon|mag", "weapon|mag2" or "weapon|items" (lower case) -> a HashMap of the
 // lower case class names it takes (fnc_slotAccepts). Read from config once per weapon: config does not change
 // during a mission, and asking the engine for the compatible magazines of every slot at every lift is not cheap.

@@ -37,6 +37,12 @@ if (_weapon isNotEqualTo []) then {
 
 [_unit, +_weapon] call _set;
 
+// What is on the back weighs (aio_weight_fnc_backLoad), and putting it there or taking it off raises no loadout
+// event when it comes from the ground or a crate: the weight is worked out again next frame.
+if (!isNil QEFUNC(weight,queueVirtualLoad)) then {
+    call EFUNC(weight,queueVirtualLoad);
+};
+
 private _now = ([_unit, _slot] call FUNC(secondPrimary)) select 1;
 
 if (_weapon isEqualTo []) exitWith {_now isEqualTo []};

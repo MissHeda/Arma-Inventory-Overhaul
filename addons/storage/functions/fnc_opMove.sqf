@@ -66,13 +66,15 @@ if (!isNull _inside && {[_to, _inside] call FUNC(liesIn)}) exitWith {["IntoItsel
 if ([_to, _entry] call FUNC(backpackIntoBackpack)) exitWith {["NoBackpack", [], []]};
 
 // A spot, before anything moves (op "put" only checking, the backpack rule not asked again). Of a class
-// that stacks it is asked for what really moves - how many and with which rounds -, so the room of the
-// stacks it joins counts, and a spot only for what opens beyond them.
+// that stacks where it goes it is asked for what really moves - how many and with which rounds -, so the room
+// of the stacks it joins counts, and a spot only for what opens beyond them. The same for several of a class
+// that does not stack there - a tile of ten magazines out of a crate into a vest (fnc_stackFor): each of them
+// opens a tile of its own and needs its spot.
 private _class = _entry getOrDefault ["class", ""];
 private _moving = [_count, _entry getOrDefault ["count", 1]] select (_count < 1);
 private _checkPayload = ["item", _class, 1, []];
 
-if ((([_class] call EFUNC(items,getInfo)) getOrDefault ["stack", 1]) > 1 && {isNull _inside} && {(_entry getOrDefault ["attachments", []]) isEqualTo []}) then {
+if ((_moving > 1 || {([_to, _class] call FUNC(stackFor)) > 1}) && {isNull _inside} && {(_entry getOrDefault ["attachments", []]) isEqualTo []}) then {
     if ((_entry getOrDefault ["capacity", 0]) > 0) then {
         private _rounds = [];
 

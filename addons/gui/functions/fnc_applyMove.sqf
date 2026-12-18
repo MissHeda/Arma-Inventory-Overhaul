@@ -56,6 +56,9 @@ if (_to isEqualType objNull && {isNull _to}) exitWith {false};
 private _class = _entry getOrDefault ["class", ""];
 private _why = "";
 
+// Of how many only a part goes (below), 0 when all of what was asked for does.
+private _partOf = 0;
+
 // A living person's gear only as the settings say and while in reach - also rearranged, which everyone
 // looking at them sees. Their machine asks again (fnc_personGuard).
 if (_from isEqualType objNull) then {
@@ -77,6 +80,34 @@ if (_why isEqualTo "" && {_to isEqualType objNull} && {_to isNotEqualTo _from}) 
         _why = "NoBackpack";
     };
 
+    // A stack that is cut into several tiles where it goes - more of them than share a tile there: ten magazines out
+    // of a crate, where they share one, dropped on a vest, where each needs its own cell (aio_storage_fnc_stackFor) -
+    // goes in as far as there is room (fnc_fitCount), also when it was dropped on a cell: the first of them lies
+    // there, the others where they fit. The rest stays where it was.
+    private _have = _entry getOrDefault ["count", 1];
+    private _wanted = [_count, _have] select (_count < 1);
+    private _some = -1;
+
+    if (
+        _wanted > 1 && {_from isEqualType objNull}
+        && {(_options getOrDefault ["mergeInto", []]) isEqualTo []} && {!(_options getOrDefault ["roomChecked", false])}
+        && {(_entry getOrDefault ["attachments", []]) isEqualTo []} && {isNull (_entry getOrDefault ["container", objNull])}
+        && {_wanted > ([_to, _class] call EFUNC(storage,stackFor))}
+    ) then {
+        _some = [_to, _entry, _wanted] call FUNC(fitCount);
+    };
+
+    if (_some == 0) exitWith {
+        _why = "NoRoom";
+    };
+
+    if (_some > 0) exitWith {
+        if (_some < _wanted) then {
+            _count = _some;
+            _partOf = _wanted;
+        };
+    };
+
     if (
         _cell isEqualTo [] && {(_options getOrDefault ["mergeInto", []]) isEqualTo []} && {!(_options getOrDefault ["roomChecked", false])}
         && {!([_to, _entry] call EFUNC(storage,hasSpace))}
@@ -91,7 +122,13 @@ if (_why isNotEqualTo "") exitWith {
     false
 };
 
-[[createHashMapFromArray [
+private _asked = [[createHashMapFromArray [
     ["kind", "move"], ["from", _from], ["to", _to], ["entry", _entry], ["count", _count], ["cell", _cell],
     ["separate", _options getOrDefault ["separate", false]], ["mergeInto", _options getOrDefault ["mergeInto", []]]
-]], _options] call FUNC(sendMoves)
+]], _options] call FUNC(sendMoves);
+
+if (_partOf > 0 && {_asked isEqualTo true}) then {
+    ["MovedSome", [_count, _partOf]] call FUNC(flashHint);
+};
+
+_asked

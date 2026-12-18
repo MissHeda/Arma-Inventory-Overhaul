@@ -25,6 +25,17 @@
     [1, 10, 5, 0]
 ] call EFUNC(main,addSetting);
 
+// The same for everyone, for the same reason. In a crate, a vehicle or a pile on the ground a class that does not
+// stack by the rules - a magazine, a helmet, a tool - shares a tile with up to this many of its kind (fnc_stackFor);
+// magazines only with the same rounds (fnc_entryKey), so a partly used one keeps a tile of its own. Never a weapon,
+// a uniform, vest, backpack or kit (KINDS_SINGLE), never in what is worn. 1 is off.
+[
+    QGVAR(crateStack),
+    "SLIDER",
+    [LLSTRING(Setting_CrateStack), LLSTRING(Setting_CrateStack_Desc)],
+    [1, 50, 10, 0]
+] call EFUNC(main,addSetting);
+
 // ----- Containers -----
 
 // The same for everyone: the machine that owns a unit moves its surplus, the server's AI included

@@ -1,5 +1,6 @@
 // What the weight overrides of the rules add to what a unit carries
 PREP(getExtraLoad);
+PREP(backLoad);
 
 // Handing that to ACE as virtual load, once per burst of changes
 PREP(updateVirtualLoad);

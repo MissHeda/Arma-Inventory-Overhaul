@@ -61,7 +61,7 @@ if (_count > _have) exitWith {["Gone", [], []]};
 
 if (
     _count < 1 || {_count >= _have}
-    || {(([_class] call EFUNC(items,getInfo)) getOrDefault ["stack", 1]) <= 1}
+    || {([_holder, _class] call FUNC(stackFor)) <= 1}
     || {_entry getOrDefault ["strict", false]} || {_entry getOrDefault ["overflow", false]}
     || {(_entry getOrDefault ["attachments", []]) isNotEqualTo []} || {!isNull (_entry getOrDefault ["container", objNull])}
 ) exitWith {["Failed", [], []]};

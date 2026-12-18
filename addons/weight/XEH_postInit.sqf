@@ -88,6 +88,17 @@ if (!isNil QACEFUNC(advanced_fatigue,addDutyFactor)) then {
         call FUNC(queueVirtualLoad);
     };
 
+    // The weapon on the back or the second handgun changed (WebKnight's and KJW's mods): by that mod's own key a
+    // moment after the loadout event, or from the ground with no event at all - and it weighs (fnc_backLoad).
+    if (!isNil QEFUNC(storage,secondPrimary)) then {
+        private _back = [[_unit] call EFUNC(storage,secondPrimary), [_unit, "handgun2"] call EFUNC(storage,secondPrimary)];
+
+        if (_back isNotEqualTo GVAR(lastBack)) then {
+            GVAR(lastBack) = +_back;
+            call FUNC(queueVirtualLoad);
+        };
+    };
+
     private _state = [[_unit] call FUNC(getLoad), ([_unit] call FUNC(getLimits)) get "key", missionNamespace getVariable [QGVAR(effects), true]];
 
     if (_state isEqualTo GVAR(lastState)) exitWith {};

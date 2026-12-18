@@ -62,6 +62,34 @@ if (_kit isNotEqualTo "") exitWith {
 private _unit = GVAR(unit);
 private _own = [uniformContainer _unit, vestContainer _unit, backpackContainer _unit] select {!isNull _x};
 
+// How many of a stack a container takes when it has no room for all of it (fnc_fitCount): 0 for a single item, and
+// for a weapon, a uniform, vest or backpack, which are never several.
+private _stackCount = _tile getOrDefault ["count", 1];
+
+private _fnc_some = {
+    params ["_target"];
+
+    if (
+        _stackCount <= 1 || {(_tile getOrDefault ["attachments", []]) isNotEqualTo []}
+        || {!isNull (_tile getOrDefault ["container", objNull])}
+    ) exitWith {0};
+
+    [_target, _tile] call FUNC(fitCount)
+};
+
+// Part of a stack moves, and the hint says how much of it.
+private _fnc_moveSome = {
+    params ["_source", "_target", "_stackTile", "_some", "_cell", "_options"];
+
+    private _asked = [_source, _target, _stackTile, _some, _cell, _options] call FUNC(applyMove);
+
+    if (_asked isEqualTo true) then {
+        ["MovedSome", [_some, _stackCount]] call FUNC(flashHint);
+    };
+
+    _asked
+};
+
 // The container the player picked (a click on a free cell of it, fnc_quickTarget) comes first, from whichever side: with no room
 // the hint says so - it was asked for by name.
 ([[_from]] call FUNC(quickTarget)) params [["_picked", objNull]];
@@ -69,12 +97,24 @@ private _own = [uniformContainer _unit, vestContainer _unit, backpackContainer _
 if (!isNull _picked) exitWith {
     private _intoBackpack = [_picked, _tile] call EFUNC(storage,backpackIntoBackpack);
 
-    if (_intoBackpack || {!([_picked, _tile, true] call FUNC(roomFor))}) exitWith {
-        [["NoRoom", "NoBackpack"] select _intoBackpack] call FUNC(flashHint);
+    if (_intoBackpack) exitWith {
+        ["NoBackpack"] call FUNC(flashHint);
         false
     };
 
-    [_from, _picked, _tile, -1, [], createHashMapFromArray [["roomChecked", true]]] call FUNC(applyMove)
+    if ([_picked, _tile, true] call FUNC(roomFor)) exitWith {
+        [_from, _picked, _tile, -1, [], createHashMapFromArray [["roomChecked", true]]] call FUNC(applyMove)
+    };
+
+    // A stack that does not go in whole goes in as far as there is room (fnc_fitCount).
+    private _some = [_picked] call _fnc_some;
+
+    if (_some < 1) exitWith {
+        ["NoRoom"] call FUNC(flashHint);
+        false
+    };
+
+    [_from, _picked, _tile, _some, [], createHashMapFromArray [["roomChecked", true]]] call _fnc_moveSome
 };
 
 // Which of the containers takes it: [container, why not - "NoBackpack" when the only room is in a backpack
@@ -109,12 +149,31 @@ private _fnc_pick = {
 if !(_from in _own) exitWith {
     ([_own] call _fnc_pick) params ["_target", "_why"];
 
+    if (!isNull _target) exitWith {
+        [_from, _target, _tile, -1, [], createHashMapFromArray [["roomChecked", true]]] call FUNC(applyMove)
+    };
+
+    // None takes the whole stack: the first that takes some of it takes that much (fnc_fitCount), the rest stays.
+    private _some = 0;
+
+    {
+        if (_x isNotEqualTo _from && {!([_x, _tile] call EFUNC(storage,backpackIntoBackpack))}) then {
+            _some = [_x] call _fnc_some;
+
+            if (_some > 0) then {
+                _target = _x;
+            };
+        };
+
+        if (_some > 0) exitWith {};
+    } forEach _own;
+
     if (isNull _target) exitWith {
         [["NowhereToGo", _why] select (_why isNotEqualTo "")] call FUNC(flashHint);
         false
     };
 
-    [_from, _target, _tile, -1, [], createHashMapFromArray [["roomChecked", true]]] call FUNC(applyMove)
+    [_from, _target, _tile, _some, [], createHashMapFromArray [["roomChecked", true]]] call _fnc_moveSome
 };
 
 // From the player's own gear with no container picked: onto the ground (Mia, after 0.6.79: "always on the ground") - a container,

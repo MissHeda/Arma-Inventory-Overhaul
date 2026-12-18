@@ -190,15 +190,25 @@ if (isNil "_weapons") then {_weapons = []};
     };
 } forEach _backpacks;
 
-// Magazines keep the engine's order. A stacking one joins the pile of its class and rounds that came
-// first; [class, rounds, count] per pile.
+// Magazines keep the engine's order. One that stacks here joins the pile of its class and rounds that came
+// first; [class, rounds, count] per pile. Whether it stacks is the holder's to say (fnc_stackFor): a magazine
+// that is alone on its tile in a vest shares one in a crate - with the same rounds only, a partly used one
+// lies apart. Asked once per class.
 private _magazines = [];
 private _piles = createHashMap;
+private _magazineStacks = createHashMap;
 
 {
     _x params ["_class", "_ammo"];
 
-    if ((([_class] call EFUNC(items,getInfo)) get "stack") > 1) then {
+    private _magazineStack = _magazineStacks get _class;
+
+    if (isNil "_magazineStack") then {
+        _magazineStack = [_container, _class] call FUNC(stackFor);
+        _magazineStacks set [_class, _magazineStack];
+    };
+
+    if (_magazineStack > 1) then {
         private _key = format ["%1|%2", toLowerANSI _class, _ammo];
         private _index = _piles get _key;
 

@@ -493,17 +493,27 @@ tiles always add up to what the cargo holds (`fnc_stackCounts [total, stack, cou
 difference from the last tiles first (a tile at zero is gone); a total above lets a record without a count take up to a full stack,
 tops up the last tile that has room with what is still left, then opens new tiles (full stacks, then the remainder). Records
 without a count (an older save, a loadout) stand for "as many as the cargo gives": with none at all that is the old cut - full
-stacks first, then the remainder. A tile of the hidden holder (Strict mode) and anything that does not stack have no counts.
+stacks first, then the remainder. A tile of the hidden holder (Strict mode) and anything that does not stack in its holder (`fnc_stackFor` 1) have no counts.
 
 **How big a tile can be** (`fnc_stackFor [holder, class, own stack (optional)]`). The one place a stack size is read for a place where
 tiles lie: `getInfo "stack"` in a uniform, vest, backpack or kit, and that times the server setting `aio_storage_stackMultiplier` (1 to 10,
 default 5, 1 is off; Looting and searching on the wizard's General page), rounded up, in a crate, a vehicle or a pile on the ground - a
 holder that is no `ContainerSupply` (a uniform's or vest's container), no `Bag_Base` (a backpack) and no `CAManBase`, worked out once per
-type in `GVAR(stackRoomy)`. A class that does not stack (stack 1: rifles, magazines, kits, bulky things) stays 1 everywhere, so the
-multiplier makes stacks larger and never makes a class stack. A uniform, vest or backpack lying in a crate counts as worn: what it holds
+type in `GVAR(stackRoomy)`. A class that does not stack (stack 1) goes by a second server setting in those roomy holders,
+`aio_storage_crateStack` (1 to 50, default 10, 1 is off; 0.7.44, Suße Phoenix): magazines, grenades, attachments, bulky single
+items lie that many to a tile there - but never a weapon, uniform, vest, backpack or kit (`KINDS_SINGLE`, main's `script_macros.hpp`)
+and never a class without a kind, cached per class in `GVAR(stackSingles)` (emptied on `aio_items_rulesChanged`). Which setting
+applies is decided by the class's own stack (over 1: the multiplier, 1: the crate stack), so the two never multiply each other.
+**Magazines keep their rounds:** a tile's key is `class|m<rounds>` (`fnc_entryKey`), so only magazines with the same number of
+rounds share a tile and a partly used one lies in a tile of its own count; the badge shows the count bottom right and the rounds
+bottom left. A stack taken to a worn container is cut into one tile each (`fnc_plan`, `fnc_opPut`: a count over 1 into a holder of
+stack 1 opens one tile per piece); a drop or a quick move of more than fit moves as many as fit and says so (`aio_gui_fnc_fitCount`,
+hint "MovedSome"), "Take all" stays all or nothing per tile. A uniform, vest or backpack lying in a crate counts as worn: what it holds
 goes by the plain stack, so the same pile is the same tiles once it is put on. `fnc_getContents` (the cut into tiles, and `fnc_stackCounts`
 with it), `fnc_hasSpace`, `fnc_plan`, `fnc_opPut`, `fnc_setPlace` (a record's count is cut to it), the tile's "3/10" badge, the inspect card's
-"Stackable" row and the merge drop (`fnc_swapPlan`) all read it from here; a test whether a class stacks at all (`stack` over 1) does not need it.
+"Stackable" row and the merge drop (`fnc_swapPlan`) all read it from here. Since 0.7.44 "does this stack here" is always a question to
+`fnc_stackFor` with the holder, never the class's `stack` alone (`fnc_getContents` piles magazines by it, `fnc_opSplit` refuses by it,
+`fnc_swapPlan` refuses a swap whose count is over the other holder's stack).
 The setting is forced like every server setting, so the machine that owns a holder and the ones that only read its places cut the same
 tiles. A record whose count is above the stack - the setting went down, or places came with a pile out of a crate - is cut to the stack by
 `fnc_stackCounts` and the rest is surplus, which tops up the last tile with room and then opens tiles of full stacks and a remainder;
@@ -754,7 +764,8 @@ reach check (`REACH_SLACK` 2 m beyond the setting).
 **Requests** - `aio_storage_fnc_request [phases, callback, args, silent, requester]` (public). A phase is `[root, ops]`, ops on
 one root; an op is `[name, args]` from `aio_storage_ops`: `place` (one tile to another cell of one holder), `placeMany` (several
 lifted and put down at once, refused as a whole when any cell is not free), `sort` (`[holder, order]`, the order one of `SORT_MODES` -
-name, weight, size, type; laid out where the root is local), `normalize`, `migrate`, `move` (within one root), `take`,
+name, weight, size, type - or `"<mode>|<group>"` (`SORT_GROUP_SEP`): the tiles of that category first (`getInfo "groups"`), each half
+in the mode's order; laid out where the root is local), `normalize`, `migrate`, `move` (within one root), `take`,
 `put`, `split` (part of a stack to a tile of its own, within one holder), `putGround` (on the server), `takeOff`, `putOn`, `repack`, and compat's `kitTake`, `kitPut`, `kitPlace`, `kitMove`,
 `kitRemoveIfEmpty`. An op's input may be a ref `["#ref", phase, op, n]` to the n-th payload an earlier op produced. Each op
 answers `[status, produced, extra]`, status `""` or a reason (`"Gone"`, `"Taken"`, `"NoRoom"`, `"NoBackpack"`, `"Moved"`,
@@ -1771,7 +1782,7 @@ first, then the equipment column. Every panel goes into `aio_gui_panels`: an ite
   field - exactly its share of the bar, as wide as the bar, the first with the bar's round top corners and the last with its bottom ones (`fnc_uiSurface` with the corner mask, so a lit field
   ends where the bar ends: Mia, 0.5.7, the fields were a hair smaller than the element behind them) -, the picture and a hit box (tooltip: the category's name, hover lights the field a
   little, a click runs `fnc_setGroup` a frame later); the chosen one is a lighter field (`[1,1,1,0.15]`) with a white picture, no accent colour (`fnc_paintGroupStrip`).
-  `fnc_setGroup [container, group]` toggles (the chosen group again, or "all", is none), stores it in `GVAR(groupFilters)` and calls `fnc_applyFilter [true]`. **A category hides, the
+  `fnc_setGroup [container, group]` toggles (the chosen group again, or "all", is none), stores it in `GVAR(groupFilters)` and calls `fnc_applyFilter [true]`. With `aio_gui_groupSort` on (0.7.44, Suße Phoenix: matches lay scattered over the pages) choosing a category also sorts the box through `fnc_sortHolder [holder, objNull, false, group]` - that category first, then the player's Sort order - when the section has a Sort button (`"sortable"` in its section info) and no move of that holder is in flight; like the Sort button this rearranges the box for everyone. **A category hides, the
   search field dims** (Mia, 0.5.7: "only items of this kind"): `fnc_applyFilter` sets the tile's `filteredOut` and hides the controls of every tile that is not of the chosen group (a tile not
   searched yet is of none), makes or shows the squares of the cells such a tile lies on (grid `filterCells`; `fnc_drawCells` makes none under a tile) and hides them again under a tile that is back,
   so the box reads as a grid with only that kind in it; `fnc_updateHover` does not find a `filteredOut` tile (its cells are found as free cells), though the cells stay taken in the layout:
@@ -3184,7 +3195,13 @@ them, and adds the tiers.
   our share on it. `fnc_queueVirtualLoad` runs it and `fnc_updateTier` once a frame, queued on the player's unit changing, CBA's
   loadout event, `aio_items_rulesChanged` and every `NESTED_CHECK_INTERVAL` 3 s; a check every `TIER_CHECK_INTERVAL` 1 s compares
   `[load, limits key, effects switch]`. Nothing runs in Eden, but `getLimits`, `getLoad`, `getTier` answer there.
-- **Tiers.** `fnc_getLoad [unit]` (public) is ACE's total. `fnc_getLimits [unit]` (public) gives `heavy`, `overloaded`, `critical`
+- **The weapon on the back.** `fnc_backLoad [unit]` is the rules mass of a second primary or second handgun (weapon, attachments,
+  loaded magazines, from `aio_storage_fnc_secondPrimary`) of a mod that keeps it outside the engine's loadout and does not weigh it
+  itself with us active - `"weighed"` true in `aio_storage_secondPrimaryMod` / `secondHandgunMod` (KJW's and, since 0.7.44, WebKnight's,
+  which has no weight code at all; ItsNotHardItsEZ). It is 0 without such a mod. With ACE it is part of `fnc_getExtraLoad`; without
+  ACE `fnc_getLoad` adds it. A weapon put on the back from the ground or a crate fires no loadout event, so `fnc_setSecondPrimary`
+  queues the load and the 1 s check compares both slots with `GVAR(lastBack)` (the mods' own keys and actions).
+- **Tiers.** `fnc_getLoad [unit]` (public) is ACE's total (without ACE: `loadAbs` plus `fnc_backLoad`). `fnc_getLimits [unit]` (public) gives `heavy`, `overloaded`, `critical`
   in config mass and `heavyKg`, ..., `fromAce`, `aceFatigue`, `key`, cached under a key made of every input. Overloaded
   (`aio_weight_overloadedAt`, 45 kg) and Critical (`criticalAt`, 60 kg, at least 1 kg above Overloaded) are settings; Heavy
   (`heavyAt`, 0 = follow ACE) is where ACE Advanced Fatigue's own jog (12 km/h, weapon lowered, `JOG_SPEED`) costs more than the
@@ -3473,6 +3490,7 @@ out of them (kept once the scenario is saved). The wizard's Import still reads a
 | `aio_storage_containerTable` | EDITBOX | global | "" | `class:N` or `class:WxH+WxH`; wins over the text |
 | `aio_storage_nearbyRange` | SLIDER 1 to 5 | global | 3 | m, how far crates and piles count as nearby |
 | `aio_storage_stackMultiplier` | SLIDER 1 to 10 | global | 5 | "Stack multiplier for crates and vehicles": what stacks stacks this many times higher in a crate, a vehicle or a pile on the ground, not in what is worn (section 3, `fnc_stackFor`); 1 is off |
+| `aio_storage_crateStack` | SLIDER 1 to 50 | global | 10 | "Stack single items in crates and vehicles": what does not stack (magazines with the same rounds, grenades, attachments) lies this many to a tile in a crate, a vehicle or a pile on the ground; never weapons, uniforms, vests, backpacks, kits, never in what is worn (section 3, `fnc_stackFor`); 1 is off |
 | `aio_storage_useUniform`, `useVest`, `useBackpack` | LIST | global | `all` | "Use items from the uniform / vest / backpack": `all` Everything, `list` Only whitelisted (items with `use=` for it), `none` Nothing, `strict` Strict (hidden) - Only whitelisted, and the blocked items are kept out of the cargo in the unit's hidden holder; what the padlocks, the hotbar, the window's use rows and the reload key honour (section 3, Use from containers and Strict mode) |
 | `aio_gui_cellScale` | SLIDER 0.8 to 1.3 | client | 1.1 | tile scale: the cell size, capped where the columns no longer fit; an open window is built again at once (`fnc_sizeChanged`); also the size popover's Tiles |
 | `aio_gui_textSize` | SLIDER 0.8 to 1.4 | client | 1 | text size: multiplies the text scale the tiles give (`fnc_textScale`), still at least `TEXT_MIN_PX`, and the name and counts on a tile (`fnc_createTile`); live as the tile scale; the size popover's Text |
@@ -3486,6 +3504,7 @@ out of them (kept once the scenario is saved). The wizard's Import still reads a
 | `aio_gui_lootSide` | LIST | client | `left` | where the loot column opens: `left` of the storage column, which never moves (default), or `right`, at the right edge with the storage column moving in (`fnc_layoutGlass`); read at every build |
 | `aio_gui_showNearby` | CHECKBOX | client | on | nearby piles and crates as boxes in the loot column |
 | `aio_gui_magazineFillBar` | CHECKBOX | client | on | the bar on magazines that are not full |
+| `aio_gui_groupSort` | CHECKBOX | client | on | "Category buttons sort": choosing a category beside a box also sorts the box, that category first (`fnc_setGroup`, the op "sort" with `"<order>|<group>"`); off, a category only hides the rest |
 | `aio_gui_magazineText` | CHECKBOX | client | on | the rounds ("17/30") on magazine tiles; off leaves the bar alone |
 | `aio_gui_soundsWorld` | CHECKBOX | global | on | players nearby hear someone loot |
 | `aio_gui_playerColours` | CHECKBOX | global | on | players may pick their colours with the palette button in the header (`fnc_paletteAllowed`); off hides the button and ignores what players saved (topic Look, `aio_main_topics`) |

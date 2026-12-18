@@ -280,6 +280,12 @@ if (hasInterface) then {
     }] call CBA_fnc_addEventHandler;
 };
 
+// Which classes that do not stack by the rules share a tile in a crate (fnc_stackFor) goes by their kind, and a kit
+// is a kind another mod's registry gives: asked again with every new rule set.
+[QEGVAR(items,rulesChanged), {
+    GVAR(stackSingles) = createHashMap;
+}] call CBA_fnc_addEventHandler;
+
 // The answer to a transaction this machine asked for.
 [QGVAR(answer), {_this call FUNC(onAnswer)}] call CBA_fnc_addEventHandler;
 

@@ -18,6 +18,11 @@ GVAR(lastState) = [];
 // or out of it from a crate changes the load without a loadout event.
 GVAR(lastHidden) = [];
 
+// The second primary on the back and the second handgun of the player's unit as the look saw them last
+// (XEH_postInit, fnc_backLoad): the two-primary mods change them by their own keys and scripts, with no loadout
+// event at that moment or none at all.
+GVAR(lastBack) = [];
+
 #include "initSettings.inc.sqf"
 
 ADDON = true;

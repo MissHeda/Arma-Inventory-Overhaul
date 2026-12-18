@@ -132,7 +132,9 @@ It is plain text all the same. There is one preset, the default, which is realis
 backpacks with big tiles, and **nothing stacks** but a short list of consumables - vials, bandages, cannulas and syringes five to a tile,
 injectors and tourniquets four, lozenges and IV lines ten, rations, splints and first aid kits five, bulky bags and devices one or two - and only where
 the mod that adds them (ACE, ACM) is loaded. In crates, vehicles and piles on the ground every stack is five times larger (server setting
-"Stack multiplier for crates and vehicles", 1 turns it off); what you wear keeps the plain stacks. What is worn gets a fifth more room than its load gives (a uniform is one block 6 wide and
+"Stack multiplier for crates and vehicles", 1 turns it off); what you wear keeps the plain stacks. Magazines and other single items
+stack there too, ten to a tile (server setting "Stack single items in crates and vehicles", 1 turns it off) - magazines only with the
+same number of rounds, never weapons, uniforms, vests, backpacks or kits, and never in what you wear. What is worn gets a fifth more room than its load gives (a uniform is one block 6 wide and
 2 to 5 rows high, a vest is magazine pouches of 1x2 and 2x2, a backpack one near-square block); vehicles and crates get as many cells as
 their load. A text that names a preset of an older version (`base=realism`, `weight`, `tarkov`) reads as the default. Grids are ten cells wide.
 

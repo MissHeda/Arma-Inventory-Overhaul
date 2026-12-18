@@ -465,7 +465,7 @@ if (_shown isNotEqualTo "") then {
 private _info = createHashMapFromArray [
     ["holder", _sectionContainer], ["id", _id], ["side", _side], ["folded", _collapsed], ["tab", _tab],
     ["tabColor", _tabColor], ["load", controlNull],
-    ["caption", _caption], ["busy", _busy], ["sealed", _sealed]
+    ["caption", _caption], ["busy", _busy], ["sealed", _sealed], ["sortable", _sortable]
 ];
 
 private _infoIndex = -1;

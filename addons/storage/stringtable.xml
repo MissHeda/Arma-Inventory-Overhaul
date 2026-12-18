@@ -70,6 +70,12 @@ starting like that.
 Example: B_Carryall_cbr:6x4+2x3,
 USP_AssaultBackpack*:6x5</English>
         </Key>
+        <Key ID="STR_aio_storage_Setting_CrateStack">
+            <English>Stack single items in crates and vehicles</English>
+        </Key>
+        <Key ID="STR_aio_storage_Setting_CrateStack_Desc">
+            <English>Magazines and other items that do not stack share\na tile up to this many in crates, vehicles and ground\npiles. Magazines only with equal rounds. 1 = off.</English>
+        </Key>
         <Key ID="STR_aio_storage_Setting_LiftLoad">
             <English>Cells decide, not weight</English>
         </Key>

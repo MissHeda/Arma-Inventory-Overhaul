@@ -1099,6 +1099,12 @@
         <Key ID="STR_aio_gui_Setting_GroupClicks">
             <English>Left click: more. Right click: less.</English>
         </Key>
+        <Key ID="STR_aio_gui_Setting_GroupSort">
+            <English>Categories sort to the top</English>
+        </Key>
+        <Key ID="STR_aio_gui_Setting_GroupSort_Desc">
+            <English>A click on a category beside a crate\nalso sorts the crate: that category's\nitems first, then the rest in the order\nof the Sort button.\n\nOff: the category only hides the others.</English>
+        </Key>
         <Key ID="STR_aio_gui_Setting_HandDrop">
             <English>Time to drop an item</English>
         </Key>
