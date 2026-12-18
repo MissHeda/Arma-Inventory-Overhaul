@@ -124,14 +124,22 @@ if (!_force && {[_to, _probe] call FUNC(backpackIntoBackpack)}) exitWith {
 private _info = [_class] call EFUNC(items,getInfo);
 private _stack = [_to, _class, (_info getOrDefault ["stack", 1]) max 1] call FUNC(stackFor);
 
-private _stackable = _stack > 1
-    && {_count > 0}
+//
+// Several of a class that does not stack here lie in tiles of one each - a tile of ten magazines out of a crate
+// (the crate stack of single items, fnc_stackFor) put into a vest opens ten tiles and needs ten spots. That is
+// the same sum with a stack of 1: nothing is joined, every tile that opens holds one. Into the hidden holder too -
+// its tiles are cut one by one as well (fnc_getContents), and no record of a worn container carries a count for
+// a stack of 1 (fnc_setPlace).
+private _countable = _count > 0
     && {!((_info getOrDefault ["kind", ""]) in ["uniform", "vest", "backpack"])}
     && {
         (_type isEqualTo "item" && {(_payload param [3, []]) isEqualTo []})
         || {_type isEqualTo "magazine" && {(_info getOrDefault ["capacity", 0]) == 0 || {count (_rounds arrayIntersect _rounds) == 1}}}
-    }
-    && {!([_to, _class] call FUNC(hiddenRoute))};
+    };
+
+private _stackable = _countable && {
+    if (_stack > 1) then {!([_to, _class] call FUNC(hiddenRoute))} else {_count > 1}
+};
 
 private _key = [_payload] call FUNC(payloadKey);
 

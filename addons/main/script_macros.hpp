@@ -132,6 +132,18 @@
 #define SORT_MODES ["name", "weight", "size", "type"]
 #define SORT_DEFAULT "size"
 
+// A Sort that lays one category out first - the click on a category at a loot box's side (aio_gui_fnc_setGroup) -
+// asks for the order "<one of SORT_MODES>|<category id>": the tiles of that category first, in that order, then
+// the rest in it (aio_storage_fnc_getLayout). The separator, which no order and no category id holds.
+#define SORT_GROUP_SEP "|"
+
+// The kinds of item that are alone on a tile whatever a rule or a setting says (stack forced to 1,
+// aio_items_fnc_resolve; never stacked in a crate either, aio_storage_fnc_stackFor): a weapon carries its
+// attachments, a uniform, vest, backpack or kit (Enhanced First Aid Kits) holds things of its own - two kits of
+// one class on a tile would share one tile's moves and contents (issue #19). An array literal - used in code
+// only, never inside a macro's arguments.
+#define KINDS_SINGLE ["rifle", "handgun", "launcher", "binocular", "uniform", "vest", "backpack", "kit"]
+
 // What lies around a player: at most this many boxes of their own, within this height of the feet - the
 // same floor (aio_storage_fnc_isNear, aio_storage_fnc_groundPos). Storage and the window both read
 // them.

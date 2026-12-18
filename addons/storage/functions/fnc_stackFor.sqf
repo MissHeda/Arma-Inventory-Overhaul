@@ -7,9 +7,13 @@
  * (aio_storage_stackMultiplier) in a crate, a vehicle or a pile on the ground - the holders nobody wears.
  * A crate full of vials is then a few tiles of twenty-five instead of a mass of tiles of five.
  *
- * Only a class that stacks is multiplied: a stack of 1 (rifles, magazines, kits, bulky things) stays 1 in
- * every holder, so the multiplier makes a stack larger and never makes something stack that does not. The
- * result is rounded up (ceil), and 1 on the setting switches the whole thing off.
+ * Only a class that stacks is multiplied (rounded up, ceil; 1 on the setting switches it off). A class that
+ * does not stack by the rules - a stack of 1: magazines, helmets, tools, bulky things - has a setting of its
+ * own in those same holders, "Stack single items in crates and vehicles" (aio_storage_crateStack, 1 is off):
+ * up to that many share a tile there, and still one a tile in everything that is worn. Magazines share a tile
+ * only with the same rounds (fnc_entryKey, fnc_getContents), so a partly used magazine lies apart from the full
+ * ones. The kinds that are always alone on a tile (KINDS_SINGLE: weapons, uniforms, vests, backpacks, kits -
+ * each carries or holds things of its own) stay 1 everywhere.
  *
  * A uniform, vest or backpack lying in a crate is a worn kind of container as well: what it holds goes by
  * its own stack, so the same pile is the same tiles once it is put on. A kit (a holder that is a key, not an
@@ -30,6 +34,9 @@
  * Return Value:
  * How many may share a tile there, at least 1 <NUMBER>
  *
+ * Whether a class stacks at all is therefore a question of the holder: ask this function, not the class's
+ * own stack.
+ *
  * Example:
  * [_crate, "ACM_Vial_Morphine"] call aio_storage_fnc_stackFor;
  *
@@ -42,11 +49,15 @@ if (_stack < 1) then {
     _stack = (([_class] call EFUNC(items,getInfo)) getOrDefault ["stack", 1]) max 1;
 };
 
-if (_stack <= 1 || {_holder isEqualType ""}) exitWith {_stack};
+_stack = floor _stack;
 
-private _multiplier = missionNamespace getVariable [QGVAR(stackMultiplier), 1];
+// A kit (a holder that is a key) and no holder at all: the plain stack.
+if (_holder isEqualType "" || {isNull _holder}) exitWith {_stack};
 
-if (!(_multiplier isEqualType 0) || {_multiplier <= 1}) exitWith {_stack};
+// The setting that counts for this class: the multiplier for one that stacks, the crate stack for one that does not.
+private _setting = missionNamespace getVariable [[QGVAR(crateStack), QGVAR(stackMultiplier)] select (_stack > 1), 1];
+
+if (!(_setting isEqualType 0) || {!finite _setting} || {_setting <= 1}) exitWith {_stack};
 
 // Whether a holder of this class is one nobody wears: not a uniform's or vest's container (a Supply class), not
 // a backpack and not a unit. Worked out once per class.
@@ -60,4 +71,22 @@ if (isNil "_roomy") then {
     GVAR(stackRoomy) set [_type, _roomy];
 };
 
-if (_roomy) then {ceil (_stack * _multiplier)} else {_stack}
+if (!_roomy) exitWith {_stack};
+
+if (_stack > 1) exitWith {ceil (_stack * _setting)};
+
+// A class that does not stack by the rules: all but the kinds that are always alone on a tile. Worked out once
+// per class - the kind is the config's, no rule changes it.
+private _lower = toLowerANSI _class;
+private _shares = GVAR(stackSingles) get _lower;
+
+if (isNil "_shares") then {
+    private _kind = ([_class] call EFUNC(items,getInfo)) getOrDefault ["kind", ""];
+
+    // A class the game does not know, and a crate or vehicle (never an item in a cargo), share nothing either.
+    _shares = _lower isNotEqualTo "" && {_kind isEqualType ""} && {!(_kind in (KINDS_SINGLE + ["", "unknown", "crate", "vehicle"]))};
+
+    GVAR(stackSingles) set [_lower, _shares];
+};
+
+if (_shares) then {(floor _setting) max 1} else {1}

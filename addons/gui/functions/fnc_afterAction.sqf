@@ -138,14 +138,16 @@ if ((_input param [1, objNull]) isEqualType []) exitWith {
                 _to = _extra param [0, objNull];
             };
 
-            // What you put somewhere you know is there; what you take out is no longer to be found.
+            // What you put somewhere you know is there; what you take out is no longer to be found. Counted in
+            // tiles, as the knowledge is (fnc_markHidden): part of a stack taken leaves its tile known, and what
+            // lands opens as many tiles as the record says (fnc_sendMoves "leaves", "opens").
             if (_from isNotEqualTo _to) then {
-                if (_kind in ["move", "equip"] && {[_from] call _fnc_learnable}) then {
+                if (_kind in ["move", "equip"] && {_record getOrDefault ["leaves", true]} && {[_from] call _fnc_learnable}) then {
                     [_from, _class, -1] call FUNC(learn);
                 };
 
                 if (_kind in ["move", "unequip"] && {[_to] call _fnc_learnable}) then {
-                    [_to, _class, 1] call FUNC(learn);
+                    [_to, _class, (_record getOrDefault ["opens", 1]) max 1] call FUNC(learn);
                 };
             };
 

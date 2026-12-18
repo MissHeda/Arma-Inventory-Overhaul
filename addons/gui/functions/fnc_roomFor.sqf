@@ -16,7 +16,8 @@
  *
  * What the cells cannot tell is asked of aio_storage_fnc_hasSpace and the answer kept for this signature and tile
  * (one question per kind of tile and per change of the container, however long the key is held): a tile that
- * stacks (it may join a pile that has room), a shaped one, and any tile for which no free spot is found (so a
+ * stacks (it may join a pile that has room), a tile of several where they do not stack (a spot for each of them),
+ * a shaped one, and any tile for which no free spot is found (so a
  * container that looks full is never taken for full without the exact answer - only room counted out by what
  * waits is refused here). A container with no compartments of its own takes everything, as hasSpace says.
  *
@@ -88,7 +89,17 @@ if (_state isEqualTo [] || {(_state select 1) isNotEqualTo _signature}) then {
         if ((_move getOrDefault ["to", objNull]) isEqualTo _container) then {
             private _entry = _move getOrDefault ["entry", createHashMap];
 
-            _waiting = _waiting + (_entry getOrDefault ["w", 1]) * (_entry getOrDefault ["h", 1]);
+            // A stack on its way opens a tile for every stack's worth here: ten magazines out of a crate take ten
+            // cells of a vest (aio_storage_fnc_stackFor).
+            private _moving = _move getOrDefault ["count", -1];
+
+            if (!(_moving isEqualType 0) || {_moving < 1}) then {
+                _moving = (_entry getOrDefault ["count", 1]) max 1;
+            };
+
+            private _opens = (ceil (_moving / (([_container, _entry getOrDefault ["class", ""]] call EFUNC(storage,stackFor)) max 1))) max 1;
+
+            _waiting = _waiting + (_entry getOrDefault ["w", 1]) * (_entry getOrDefault ["h", 1]) * _opens;
         };
     } forEach GVAR(handQueue);
 
@@ -112,7 +123,10 @@ private _class = _tile getOrDefault ["class", ""];
 private _info = [_class] call EFUNC(items,getInfo);
 private _upright = _info getOrDefault ["footprint", [1, 1, []]];
 private _turned = _info getOrDefault ["footprintTurned", _upright];
-private _stack = (_info getOrDefault ["stack", 1]) max 1;
+// How many share a tile in this container (aio_storage_fnc_stackFor): a magazine is alone on its tile in a vest and
+// shares one in a crate.
+private _stack = [_container, _class, (_info getOrDefault ["stack", 1]) max 1] call EFUNC(storage,stackFor);
+private _count = (_tile getOrDefault ["count", 1]) max 1;
 
 // The exact answer, asked once per kind of tile (and count) for as long as the container is as it is.
 private _fnc_exact = {
@@ -135,11 +149,24 @@ private _fnc_exact = {
 
 // A tile that stacks may join a pile, a shaped one lies on cells the plain look does not know, and a compartment that
 // accepts only some categories or holds one item of any size (aio_storage_fnc_blockMode) is not a matter of free cells.
+// Nor is a tile of several where they do not stack - ten magazines out of a crate need ten spots in a vest.
 if (
-    _stack > 1 || {(_upright select 2) isNotEqualTo []} || {(_turned select 2) isNotEqualTo []}
+    _stack > 1 || {_count > 1} || {(_upright select 2) isNotEqualTo []} || {(_turned select 2) isNotEqualTo []}
     || {_blocks findIf {count _x > 4} >= 0}
 ) exitWith {
-    call _fnc_exact
+    // Several where they do not stack take a tile's cells each: counted against what waits for the container like a
+    // plain tile's, and as waiting once room was given - the exact answer knows nothing of the hands' queue.
+    private _several = [0, _count * ((_upright select 0) * (_upright select 1) - count (_upright select 2))] select (_stack <= 1 && {_count > 1});
+
+    if (_several > 0 && {_free - _waiting < _several}) exitWith {false};
+
+    private _answer = call _fnc_exact;
+
+    if (_answer && {_reserve} && {_several > 0}) then {
+        _state set [5, _waiting + _several];
+    };
+
+    _answer
 };
 
 // A free spot of the tile's size in some compartment, upright and then turned a quarter.

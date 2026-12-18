@@ -8,6 +8,11 @@
  *
  * The tiers are measured against this (fnc_getTier), and the window's weight card shows it.
  *
+ * A second primary on the back and a second handgun (WebKnight's and KJW's mods) lie in no cargo the engine
+ * weighs. With ACE they are in the virtual load this mod hands it (fnc_updateVirtualLoad, the player's own
+ * unit); without ACE there is no virtual load, and they are added here (fnc_backLoad) - so the card and the
+ * tiers count them either way, and never twice.
+ *
  * Arguments:
  * 0: Unit <OBJECT>
  *
@@ -29,5 +34,10 @@ private _load = loadAbs _unit;
 {
     _load = _load + (_x getVariable [QACEGVAR(movement,vLoad), 0]);
 } forEach [_unit, uniformContainer _unit, vestContainer _unit, backpackContainer _unit];
+
+// Without ACE movement nothing carries the weapons on the back as virtual load.
+if (isNil QACEFUNC(movement,addLoadToUnitContainer)) then {
+    _load = _load + ([_unit] call FUNC(backLoad));
+};
 
 _load

@@ -421,10 +421,11 @@ private _left = [];
         };
 
         // A count above this holder's stack (a pile that lay in a crate, moved into a vest) opens one tile per stack's
-        // worth, as its put cuts it: a spot for each. The last tile holds what is left of the count.
+        // worth, as its put cuts it: a spot for each. The last tile holds what is left of the count. With a stack of
+        // 1 there - ten magazines that shared a tile in a crate - that is a spot for every one of them.
         private _tiles = 1;
 
-        if (_stackSize > 1 && {isNull _inside}) then {
+        if ((_stackSize > 1 || {_remaining > 1}) && {isNull _inside}) then {
             _tiles = (ceil (_remaining / _stackSize)) max 1;
             _remaining = _remaining - (_tiles - 1) * _stackSize;
         };

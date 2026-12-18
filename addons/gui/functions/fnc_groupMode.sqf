@@ -242,6 +242,16 @@ if (_keepOk) then {
 
     if (_keepOk && {_holder isNotEqualTo _sourceHolder}) then {
         _keepOk = !isNull _to && {(_tiles findIf {[_to, _x select 1] call EFUNC(storage,backpackIntoBackpack)}) < 0};
+
+        // Nor a stack larger than one tile holds there (aio_storage_fnc_stackFor: ten magazines out of a crate's
+        // tile into a vest are ten tiles) - it needs more cells than the one it lies on, which is the plan's to find.
+        if (_keepOk) then {
+            _keepOk = (_tiles findIf {
+                private _tile = _x select 1;
+
+                (_tile getOrDefault ["count", 1]) > ([_to, _tile getOrDefault ["class", ""]] call EFUNC(storage,stackFor))
+            }) < 0;
+        };
     };
 };
 

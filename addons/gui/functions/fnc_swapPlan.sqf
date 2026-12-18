@@ -165,6 +165,16 @@ if (_sameClass) then {
 if (_sameClass && {!_merge}) exitWith {_none};
 if (!_sameClass && {_amount > 0}) exitWith {_none};
 
+// Two whole stacks swap only where each stays one tile. One that is cut into several where it goes - ten magazines
+// that share a tile in a crate, each alone on its cell in a vest (aio_storage_fnc_stackFor) - has no one cell to swap for.
+if (
+    !_merge && {!_sameHolder}
+    && {
+        (_entry getOrDefault ["count", 1]) > ([_to, _classA] call EFUNC(storage,stackFor))
+        || {(_tileB getOrDefault ["count", 1]) > ([_from, _classB] call EFUNC(storage,stackFor))}
+    }
+) exitWith {_none};
+
 // A move under way already goes to cells of its own (fnc_drawPending outlines them).
 private _fnc_flying = {
     params ["_grid", "_cellCol", "_cellRow", "_cellW", "_cellH", "_cellHoles"];

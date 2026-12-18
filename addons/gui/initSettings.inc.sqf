@@ -228,6 +228,17 @@ GVAR(weapon3DDefault) = call {
     {[] call FUNC(elementsChanged)}
 ] call CBA_fnc_addSetting;
 
+// Each player's own choice, like the order of the Sort button: a click on a category at a loot box's side also sorts the box with
+// that category's tiles first (fnc_setGroup). Off, the category only hides the other tiles, as before 0.7.44. Read at the click.
+[
+    QGVAR(groupSort),
+    "CHECKBOX",
+    [LLSTRING(Setting_GroupSort), LLSTRING(Setting_GroupSort_Desc)],
+    [CBA_SETTINGS_AIO_CLIENT, LLSTRING(SubCategory_General)],
+    true,
+    0
+] call CBA_fnc_addSetting;
+
 // Each player's own eyes: the crosshair on the caption line of the container quick moves go into (fnc_quickTarget, fnc_drawSection).
 // Picking one works the same with it off. Read at every build.
 [

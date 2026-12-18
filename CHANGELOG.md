@@ -2,6 +2,29 @@
 
 All notable changes to Enhanced Inventory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.7.44 - beta
+
+### Added
+
+- Magazines and other single items stack in crates, vehicles and piles on the ground (Suße Phoenix, Discord): server
+  setting "Stack single items in crates and vehicles" (`aio_storage_crateStack`, 1 to 50, default 10, 1 turns it off;
+  setup wizard, General page, Looting and searching). Magazines share a tile only with the same number of rounds - a
+  partly used one lies in a tile of its own count, the tile shows how many (bottom right) and their rounds (bottom
+  left), nothing is merged or refilled. Weapons, uniforms, vests, backpacks and kits never stack, and nothing new
+  stacks in what you wear: a stack taken out lies there one to a tile again, and when not all of them fit, as many as
+  fit are moved ("Moved 3 of 10").
+- A click on a category beside a loot box now also sorts the box, that category first (Suße Phoenix, Discord), so its
+  items are on the first page instead of scattered over all of them. Like the Sort button this rearranges the box for
+  everyone looking into it; your own setting "Category buttons sort" (`aio_gui_groupSort`, on by default) turns it
+  back into a plain filter.
+
+### Fixed
+
+- A weapon on the back - the second primary of WebKnight's Two Primary Weapons or KJW's Two Primary Weapons, and KJW's
+  second handgun - was missing from the weight (ItsNotHardItsEZ, Discord). With WebKnight's it was never counted; with
+  both the number did not move when the weapon went onto the back from the ground or a crate. Weapon, attachments and
+  loaded magazines now count, with and without ACE.
+
 ## 0.7.43 - beta
 
 ### Fixed

@@ -8,6 +8,13 @@
  * is chosen, or on "All", shows everything again (and gives back the pages the choice moved). Only that box's tiles are touched; the
  * search field works with it - what the category leaves is dimmed by the field.
  *
+ * Choosing a category also sorts the box with that category's tiles first, in the order the Sort button shows, and the rest
+ * after them (fnc_sortHolder with the category; Suße Phoenix, Discord: a category's items lay scattered over the pages of a big
+ * crate) - so what the category shows lies together at the top of the first page. A sort like the button's: by the box's
+ * authority, for everyone who looks into it, and only where the section has a Sort button that is not held back (a box the
+ * player may change, no move out of it under way). Each player's own choice (aio_gui_groupSort); taking the category off
+ * again sorts nothing.
+ *
  * Arguments:
  * 0: The box's container <OBJECT>
  * 1: "weapon", "ammo", "gear", "medical", "food", "tool" or "misc"; "all" for everything <STRING>
@@ -42,3 +49,27 @@ if (_new isNotEqualTo "") then {
 
 // The tiles follow once per rest for a run of clicks (fnc_filterSoon).
 [false] call FUNC(filterSoon);
+
+// The category's tiles to the top - where the box's own Sort button would sort it now (fnc_drawSection).
+if (
+    _new isNotEqualTo "" && {_holder isEqualType objNull} && {missionNamespace getVariable [QGVAR(groupSort), true]}
+) then {
+    private _infos = uiNamespace getVariable [QGVAR(sectionInfo), []];
+    private _at = _infos findIf {(_x getOrDefault ["holder", objNull]) isEqualTo _holder};
+
+    if (_at < 0 || {!((_infos select _at) getOrDefault ["sortable", false])}) exitWith {};
+
+    // A move that takes from this box is under way (as the Sort button is held back): sorted when the category is
+    // chosen again, not now.
+    private _busy = false;
+
+    {
+        if (((_y param [0, []]) findIf {(_x param [0, objNull]) isEqualTo _holder}) >= 0) exitWith {
+            _busy = true;
+        };
+    } forEach GVAR(inFlight);
+
+    if (_busy) exitWith {};
+
+    [_holder, objNull, false, _new] call FUNC(sortHolder);
+};

@@ -48,7 +48,8 @@
  *    <ANY> (default: nil)
  * 3: Places to lay out from instead of the holder's own: [revision, records] or just the records
  *    <ARRAY> (default: fnc_readPlaces)
- * 4: The order the first fit lays the rest out in - what a Sort asks for (fnc_opSort), one of SORT_MODES:
+ * 4: The order the first fit lays the rest out in - what a Sort asks for (fnc_opSort), one of SORT_MODES, or
+ *    "<one of them>|<category id>" for the tiles of that category first (SORT_GROUP_SEP):
  *    "size" largest first, then category, kind, key and index; "name" by name; "weight" heaviest first
  *    (what the tile weighs, fnc_getMass), then by name; "type" weapons, ammo, gear, medical and the rest,
  *    each by kind, then largest first, then by name. Entries equal in all of it go by key and index, so
@@ -382,6 +383,17 @@ if (count _kinOf > 0) then {
 // ---------------------------------------------------------------------------
 private _order = [];
 
+// "<order>|<category>" lays the tiles of one category out first, in that order, and the rest after them in it: the
+// click on a category at a loot box's side (aio_gui_fnc_setGroup). A category is an id of the setup's
+// (aio_items_fnc_getInfo "groups", what the box's strip filters by); one no item is in changes nothing.
+private _firstGroup = "";
+private _separator = _sortBy find SORT_GROUP_SEP;
+
+if (_separator >= 0) then {
+    _firstGroup = _sortBy select [_separator + 1];
+    _sortBy = _sortBy select [0, _separator];
+};
+
 if !(_sortBy in SORT_MODES) then {
     _sortBy = "size";
 };
@@ -407,7 +419,7 @@ private _typeRank = [4, 2, 0, 1, 3];
         private _area = (_x get "w") * (_x get "h");
 
         // The entry's own index is the last element of every row: the loop below reads it from there.
-        _order pushBack (switch (_sortBy) do {
+        private _sortRow = (switch (_sortBy) do {
             case "name": {[[_index] call _fnc_nameOf, _key, _n, _index]};
             case "weight": {[-([[_x]] call FUNC(getMass)), [_index] call _fnc_nameOf, _key, _n, _index]};
             case "type": {
@@ -418,6 +430,13 @@ private _typeRank = [4, 2, 0, 1, 3];
             };
             default {[-_area, _category, _kind, _key, _n, _index]};
         });
+
+        // The category asked for goes first: 0 before 1, ahead of everything the order itself sorts by.
+        if (_firstGroup isNotEqualTo "") then {
+            _sortRow = [parseNumber !(_firstGroup in ((_infos select _index) getOrDefault ["groups", ["misc"]]))] + _sortRow;
+        };
+
+        _order pushBack _sortRow;
     };
 } forEach _entries;
 
@@ -607,7 +626,7 @@ private _col = 0;
 // ---------------------------------------------------------------------------
 // A stackable tile of a container also carries how many it holds (the record's eighth element): two tiles
 // of one class stay two, each with its own count (fnc_stackCounts, fnc_getContents). A tile of the hidden
-// holder, a kit's tile and every tile of a class that does not stack have none.
+// holder, a kit's tile and every tile of a class that does not stack in this holder have none.
 private _source = if (_isKey && {_entries isEqualTo []}) then {
     (_in select {_x isEqualType [] && {(_x select [0, 6]) isEqualTypeArray ["", 0, 0, 0, 0, 0]}}) apply {_x select [0, 8]}
 } else {
@@ -617,7 +636,11 @@ private _source = if (_isKey && {_entries isEqualTo []}) then {
         if !(_x get "overflow") then {
             private _record = [_x get "key", _x get "col", _x get "row", _x get "w", _x get "h", _x get "block", parseNumber (_x get "rotated")];
 
-            if (!_isKey && {((_infos select _forEachIndex) getOrDefault ["stack", 1]) > 1} && {!(_x getOrDefault ["strict", false])}) then {
+            // Whether it stacks is the holder's to say (fnc_stackFor): a magazine does in a crate, not in a vest.
+            if (
+                !_isKey && {!(_x getOrDefault ["strict", false])}
+                && {([_holder, _x getOrDefault ["class", ""], ((_infos select _forEachIndex) getOrDefault ["stack", 1]) max 1] call FUNC(stackFor)) > 1}
+            ) then {
                 _record pushBack (_x getOrDefault ["count", 1]);
             };
 

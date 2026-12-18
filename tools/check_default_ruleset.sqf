@@ -355,33 +355,62 @@ private _groupIds = (_compiled get "groupOrder") - ["medical", "stack_20", "stac
     [10, ["ACM_Lozenge_Fentanyl", "ACME_IVLine", "ACME_YTubing"]]
 ];
 
-// aio_storage_fnc_stackFor: a crate multiplies a class that stacks (FirstAidKit stacks 5 in the default), a worn container,
-// a kit and a class that does not stack (a rifle, a magazine) are not multiplied, and 1 turns it off. The setting is put
-// back afterwards.
+// aio_storage_fnc_stackFor: a crate multiplies a class that stacks (FirstAidKit stacks 5 in the default) by the stack
+// multiplier and lays a class that does not stack (a magazine) as many to a tile as the crate stack says - never both,
+// never a weapon, a uniform, a vest, a backpack or an unknown class. A worn container and a kit get neither, 1 turns
+// each off, and a setting that is no sound number counts as off. Both settings are put back afterwards.
 private _stackSaved = missionNamespace getVariable ["aio_storage_stackMultiplier", 1];
+private _crateStackSaved = missionNamespace getVariable ["aio_storage_crateStack", 1];
 private _crate = createVehicle ["Box_NATO_Ammo_F", [0, 0, 0], [], 0, "CAN_COLLIDE"];
 private _worn = [vestContainer player, backpackContainer player, uniformContainer player] select {!isNull _x};
+private _magazine = "30Rnd_65x39_caseless_mag";
 
 {
-    _x params ["_multiplier", "_holder", "_class", "_wantedStack"];
+    _x params ["_multiplier", "_crateStack", "_holder", "_class", "_wantedStack"];
 
     missionNamespace setVariable ["aio_storage_stackMultiplier", _multiplier];
+    missionNamespace setVariable ["aio_storage_crateStack", _crateStack];
 
     private _gotStack = [_holder, _class] call aio_storage_fnc_stackFor;
 
-    if (_gotStack != _wantedStack) then {
-        ["stack", format ["STACKFOR x%1 %2 in %3: expected %4, now %5", _multiplier, _class, str _holder, _wantedStack, _gotStack]] call _fnc_count;
+    if (_gotStack isNotEqualTo _wantedStack) then {
+        [
+            "stack",
+            format ["STACKFOR x%1 single %2: %3 in %4: expected %5, now %6", _multiplier, _crateStack, _class, str _holder, _wantedStack, _gotStack]
+        ] call _fnc_count;
     };
 } forEach ([
-    [5, _crate, "FirstAidKit", 25],
-    [1, _crate, "FirstAidKit", 5],
-    [5, _crate, "arifle_MX_F", 1],
-    [5, _crate, "30Rnd_65x39_caseless_mag", 1],
-    [5, "kit:efak_ifak_1", "FirstAidKit", 5],
-    [5, objNull, "FirstAidKit", 5]
-] + (_worn apply {[5, _x, "FirstAidKit", 5]}));
+    [5, 1, _crate, "FirstAidKit", 25],
+    [1, 1, _crate, "FirstAidKit", 5],
+    [5, 1, _crate, "arifle_MX_F", 1],
+    [5, 1, _crate, _magazine, 1],
+    [5, 10, _crate, _magazine, 10],
+    [1, 10, _crate, _magazine, 10],
+    [5, 10, _crate, "FirstAidKit", 25],
+    [1, 10, _crate, "FirstAidKit", 5],
+    [5, 10.7, _crate, _magazine, 10],
+    [5, 0, _crate, _magazine, 1],
+    [5, -3, _crate, _magazine, 1],
+    [5, "10", _crate, _magazine, 1],
+    [5, 10, _crate, "HandGrenade", 10],
+    [5, 10, _crate, "optic_Hamr", 10],
+    [5, 10, _crate, "arifle_MX_F", 1],
+    [5, 10, _crate, "hgun_P07_F", 1],
+    [5, 10, _crate, "launch_NLAW_F", 1],
+    [5, 10, _crate, "Binocular", 1],
+    [5, 10, _crate, "U_B_CombatUniform_mcam", 1],
+    [5, 10, _crate, "V_PlateCarrier1_rgr", 1],
+    [5, 10, _crate, "B_AssaultPack_mcamo", 1],
+    [5, 10, _crate, "aio_no_such_class", 1],
+    [5, 10, _crate, "", 1],
+    [5, 10, "kit:efak_ifak_1", "FirstAidKit", 5],
+    [5, 10, "kit:efak_ifak_1", _magazine, 1],
+    [5, 10, objNull, "FirstAidKit", 5],
+    [5, 10, objNull, _magazine, 1]
+] + (_worn apply {[5, 10, _x, "FirstAidKit", 5]}) + (_worn apply {[5, 10, _x, _magazine, 1]}));
 
 missionNamespace setVariable ["aio_storage_stackMultiplier", _stackSaved];
+missionNamespace setVariable ["aio_storage_crateStack", _crateStackSaved];
 deleteVehicle _crate;
 
 // ----- Texts read and written again stay the same -----

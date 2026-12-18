@@ -19,6 +19,8 @@
  * 0: The container, or the key of a kit's grid <OBJECT or STRING>
  * 1: Its root, objNull to look it up (aio_storage_fnc_rootOf) <OBJECT> (default: objNull)
  * 2: Step to the next order first <BOOL> (default: false)
+ * 3: A category whose tiles are laid out first, in that order, and the rest after them - "" for none: the click
+ *    on a category of the strip at a loot box's side (fnc_setGroup) <STRING> (default: "")
  *
  * Return Value:
  * None
@@ -29,7 +31,7 @@
  * Public: No
  */
 
-params ["_holder", ["_root", objNull, [objNull]], ["_step", false, [false]]];
+params ["_holder", ["_root", objNull, [objNull]], ["_step", false, [false]], ["_group", "", [""]]];
 
 if (_holder isEqualType objNull && {isNull _holder}) exitWith {};
 
@@ -45,7 +47,7 @@ if (_step) then {
 // The sort itself (a request to the authority and the profile written to disk) goes out once per rest for a run of clicks, with the
 // order the last of them left (fnc_coalesce): a click steps the order and shows it at once, what is sent is the latest.
 [format ["sort|%1", _holder], {
-    params ["_holder", "_root", "_step"];
+    params ["_holder", "_root", "_step", "_group"];
 
     if (_step) then {
         saveProfileNamespace;
@@ -53,5 +55,8 @@ if (_step) then {
 
     ["search", "", [_holder, objNull] select (_holder isEqualType "")] call FUNC(playSound);
 
-    [[createHashMapFromArray [["kind", "sort"], ["from", _holder], ["fromRoot", _root], ["order", GVAR(sortMode)]]]] call FUNC(sendMoves);
-}, [_holder, _root, _step], COALESCE_REQUEST] call FUNC(coalesce);
+    // With a category: its tiles first (aio_storage_fnc_getLayout reads "<order>|<category>").
+    private _order = GVAR(sortMode) + (["", SORT_GROUP_SEP + _group] select (_group isNotEqualTo ""));
+
+    [[createHashMapFromArray [["kind", "sort"], ["from", _holder], ["fromRoot", _root], ["order", _order]]]] call FUNC(sendMoves);
+}, [_holder, _root, _step, _group], COALESCE_REQUEST] call FUNC(coalesce);

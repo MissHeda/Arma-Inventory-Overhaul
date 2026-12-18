@@ -12,8 +12,8 @@
  * root is local, so the places that everyone reads are the same.
  *
  * Arguments:
- * 0: Args, [holder, order] - the order one of SORT_MODES, "size" for none or anything else (fnc_getLayout)
- *    <ARRAY>
+ * 0: Args, [holder, order] - the order one of SORT_MODES, "size" for none or anything else, or
+ *    "<one of them>|<category id>" for that category's tiles first (fnc_getLayout) <ARRAY>
  * 1: Context - "requester", "where", "txId", "root", "settlement" (aio_storage_fnc_execute) <HASHMAP>
  *
  * Return Value:

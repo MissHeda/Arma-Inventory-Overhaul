@@ -179,6 +179,7 @@ PREP(queuedSlot);
 PREP(queueIndex);
 PREP(queueWaits);
 PREP(roomFor);
+PREP(fitCount);
 PREP(drawQueue);
 PREP(animateQueue);
 PREP(runQueue);

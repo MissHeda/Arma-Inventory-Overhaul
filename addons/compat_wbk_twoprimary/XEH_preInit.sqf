@@ -20,6 +20,9 @@ EGVAR(storage,secondPrimaryMod) = createHashMapFromArray [
     ["name", "WebKnight's Two Primary Weapons"],
     ["get", {_this call FUNC(get)}],
     ["set", {_this call FUNC(set)}],
+    // That mod weighs nothing itself - its box only hangs on the soldier -, so the weapon on the back is this mod's
+    // to count (aio_weight_fnc_backLoad): swapping the two primaries then leaves the total as it was.
+    ["weighed", true],
     ["keybind", ["WebKnight's Two Primary Weapons", "WBK_DualWeapons_MainKeybind"]]
 ];
 

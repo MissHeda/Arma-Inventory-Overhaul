@@ -91,13 +91,17 @@ if (_new) then {
         private _count = _entry getOrDefault ["count", -1];
         private _class = _entry getOrDefault ["class", (_key splitString "|") param [0, ""]];
 
+        // Whether it stacks is the holder's to say (fnc_stackFor): a magazine does in a crate, not in a vest.
         if (
             !_isKey && {_count isEqualType 0} && {_count >= 1} && {(_entry getOrDefault ["attachments", []]) isEqualTo []}
             && {!(_entry getOrDefault ["strict", false])}
             && {isNull (_entry getOrDefault ["container", objNull])}
-            && {(([_class] call EFUNC(items,getInfo)) getOrDefault ["stack", 1]) > 1}
         ) then {
-            _record pushBack (floor (_count min ([_holder, _class] call FUNC(stackFor))));
+            private _holderStack = [_holder, _class] call FUNC(stackFor);
+
+            if (_holderStack > 1) then {
+                _record pushBack (floor (_count min _holderStack));
+            };
         };
 
         _records pushBack _record;
