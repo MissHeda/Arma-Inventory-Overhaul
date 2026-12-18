@@ -15,6 +15,8 @@
  * 0: The container <OBJECT>
  * 1: The tile (its class, key, rounds and count) <HASHMAP>
  * 2: How many of it are asked for, below 1 for all of it <NUMBER> (default: -1)
+ * 3: Count the room of those that fit as given away, as fnc_roomFor does for a move it lets go (its third
+ *    argument) - for a caller that sends the move without asking fnc_roomFor again <BOOL> (default: false)
  *
  * Return Value:
  * How many of them fit, 0 to the number asked for <NUMBER>
@@ -25,7 +27,7 @@
  * Public: No
  */
 
-params [["_container", objNull, [objNull]], ["_tile", createHashMap, [createHashMap]], ["_wanted", -1, [0]]];
+params [["_container", objNull, [objNull]], ["_tile", createHashMap, [createHashMap]], ["_wanted", -1, [0]], ["_reserve", false, [false]]];
 
 if (isNull _container || {count _tile == 0}) exitWith {0};
 
@@ -42,7 +44,7 @@ if (_key isEqualTo "") then {
 // The tile as it would be with that many: what the room is asked for (fnc_roomFor reads class, key and count; the
 // storage reads the rounds and the capacity for its key).
 private _fnc_fits = {
-    params ["_n"];
+    params ["_n", ["_keep", false]];
 
     [_container, createHashMapFromArray [
         ["class", _tile getOrDefault ["class", ""]],
@@ -52,10 +54,10 @@ private _fnc_fits = {
         ["capacity", _tile getOrDefault ["capacity", 0]],
         ["attachments", []],
         ["container", objNull]
-    ]] call FUNC(roomFor)
+    ], _keep] call FUNC(roomFor)
 };
 
-if ([_wanted] call _fnc_fits) exitWith {_wanted};
+if ([_wanted, _reserve] call _fnc_fits) exitWith {_wanted};
 if (_wanted <= 1) exitWith {0};
 
 // The largest number below the one asked for that fits: _low fits (0 always does), _high + 1 does not.
@@ -70,6 +72,11 @@ while {_low < _high} do {
     } else {
         _high = _mid - 1;
     };
+};
+
+// The room of what fits is given away now: asked once more, which costs nothing (fnc_roomFor kept the answer).
+if (_reserve && {_low > 0}) then {
+    [_low, true] call _fnc_fits;
 };
 
 _low

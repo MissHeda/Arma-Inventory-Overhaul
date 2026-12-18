@@ -508,7 +508,10 @@ applies is decided by the class's own stack (over 1: the multiplier, 1: the crat
 rounds share a tile and a partly used one lies in a tile of its own count; the badge shows the count bottom right and the rounds
 bottom left. A stack taken to a worn container is cut into one tile each (`fnc_plan`, `fnc_opPut`: a count over 1 into a holder of
 stack 1 opens one tile per piece); a drop or a quick move of more than fit moves as many as fit and says so (`aio_gui_fnc_fitCount`,
-hint "MovedSome"), "Take all" stays all or nothing per tile. A uniform, vest or backpack lying in a crate counts as worn: what it holds
+hint "MovedSome"; a quick move has `fnc_fitCount` count that room as given away, its fourth argument), "Take all" and a drag of
+several tiles stay all or nothing per tile (`fnc_groupMode` does not keep an arrangement with a stack larger than a tile of the target
+holds - the plan packs it). Search knowledge counts tiles, so a move's record says whether its tile is gone after it and how many
+tiles it opens (`fnc_sendMoves` "leaves", "opens", read by `fnc_afterAction`): three of ten magazines taken leave the tile known. A uniform, vest or backpack lying in a crate counts as worn: what it holds
 goes by the plain stack, so the same pile is the same tiles once it is put on. `fnc_getContents` (the cut into tiles, and `fnc_stackCounts`
 with it), `fnc_hasSpace`, `fnc_plan`, `fnc_opPut`, `fnc_setPlace` (a record's count is cut to it), the tile's "3/10" badge, the inspect card's
 "Stackable" row and the merge drop (`fnc_swapPlan`) all read it from here. Since 0.7.44 "does this stack here" is always a question to

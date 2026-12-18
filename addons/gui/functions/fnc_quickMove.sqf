@@ -74,7 +74,8 @@ private _fnc_some = {
         || {!isNull (_tile getOrDefault ["container", objNull])}
     ) exitWith {0};
 
-    [_target, _tile] call FUNC(fitCount)
+    // The room is counted as given away, as for a whole tile below: a held key asks again before the answer is back.
+    [_target, _tile, -1, true] call FUNC(fitCount)
 };
 
 // Part of a stack moves, and the hint says how much of it.

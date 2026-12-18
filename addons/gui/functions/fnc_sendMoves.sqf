@@ -900,11 +900,30 @@ if (_moves isEqualTo []) exitWith {
         default {_entry getOrDefault ["class", ""]};
     };
 
+    // Search knowledge counts tiles (fnc_markHidden), a move counts pieces: whether the tile it comes from is gone
+    // after it (part of a stack leaves the tile where it is - ten magazines in a crate's tile, three taken), and
+    // how many tiles it opens where it lands - one per stack's worth there (aio_storage_fnc_stackFor), so one
+    // each in a container where the class does not stack.
+    private _have = (_entry getOrDefault ["count", 1]) max 1;
+    private _moving = 1;
+
+    if (_kind isEqualTo "move") then {
+        private _asked = _move getOrDefault ["count", -1];
+
+        _moving = [_have, _asked min _have] select (_asked > 0);
+    };
+
+    private _opens = 1;
+
+    if (_kind isEqualTo "move" && {_landTo isEqualType objNull} && {!isNull _landTo} && {_class isNotEqualTo ""}) then {
+        _opens = (ceil (_moving / (([_landTo, _class] call EFUNC(storage,stackFor)) max 1))) max 1;
+    };
+
     // What the answer needs to tell how it went, learn what moved and light up where it landed
     // (fnc_afterAction).
     _records pushBack createHashMapFromArray [
         ["kind", _kind], ["from", _from], ["to", _landTo], ["class", _class], ["cell", _cell],
-        ["oldClass", _oldClass], ["oldTo", _oldTo], ["roles", _roles]
+        ["oldClass", _oldClass], ["oldTo", _oldTo], ["roles", _roles], ["leaves", _moving >= _have], ["opens", _opens]
     ];
 
     // How it will sound once it happened (fnc_feelFor); an answer plays the first one that went, and the first
