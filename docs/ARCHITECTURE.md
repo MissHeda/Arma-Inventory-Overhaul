@@ -514,7 +514,10 @@ with no limit a crate holds any number of such a class, one tile per class and r
 engine's own `canAdd` still goes by the config load: a crate filled past it refuses what asks the engine first
 (`aio_compat_antistasi_fnc_canAdd`, other mods' pick-ups). **Counts in the thousands:** nothing may run once per item of a tile.
 `fnc_hasSpace` and `fnc_opPut` refuse a count that would open more tiles than the holder has cells before any layout or spot
-search; `fnc_plan` stops claiming at the first tile without a spot; `aio_gui_fnc_fitCount` halves. Turning the switch off (or the
+search; `fnc_plan` stops claiming at the first tile without a spot; `aio_gui_fnc_fitCount` halves; `fnc_removeEntry` takes a
+tile's magazines out with one `addMagazineAmmoCargo [class, -n, rounds]` (2.14) and goes one by one only for what that left.
+`fnc_plan` assigns an item once (0.7.45: the target loop ends at the first target that takes it - before, the targets after it
+were asked as well and a tile could be planned into several). Turning the switch off (or the
 size down) on a full crate is the one thing that costs: `fnc_stackCounts` then opens `total / stack` tiles, most of them overflow.
 **0.7.44's saved value:** its one slider went from 1 to 50 with 1 for off; `fnc_migrateCrateStack` (CBA's
 `CBA_beforeSettingsInitialized`) turns the switch off and resets the size where a source still holds 1.
@@ -523,9 +526,11 @@ rounds share a tile and a partly used one lies in a tile of its own count; the b
 bottom left. A stack taken to a worn container is cut into one tile each (`fnc_plan`, `fnc_opPut`: a count over 1 into a holder of
 stack 1 opens one tile per piece); a drop or a quick move of more than fit moves as many as fit and says so (`aio_gui_fnc_fitCount`,
 hint "MovedSome"; a quick move has `fnc_fitCount` count that room as given away, its fourth argument), a selection moved together does the same per tile since 0.7.45 (`fnc_plan`'s option "partial", asked for by `fnc_quickMoveGroup` and
-`fnc_groupMode`'s "pack": the stacks of the key that are not full and a full tile per spot found go, to the first target with
-room only - one tile is one move; the assignment's fifth part is the count, `fnc_sendPlan` puts it on the move and adds
-"1 only in part" to the hint; `fnc_groupMode` does not keep an arrangement with a stack larger than a tile of the target
+`fnc_groupMode`'s "pack": every target is asked for the whole tile first, and only a tile none takes whole is tried once more - then
+the stacks of the key that are not full and a full tile per spot found go, to the first target with
+room only - one tile is one move; the assignment's fifth part is the count, `fnc_sendPlan` puts it on the move, counts the tile as
+moved and adds "1 only in part" to the hint, `fnc_groupMode` does not count it as fitting, so the drop shows amber; the move goes
+by the first fit, which is usually but not always the cells the plan kept; `fnc_groupMode` does not keep an arrangement with a stack larger than a tile of the target
 holds - the plan packs it). The wheel on a dragged stack (`fnc_onMouseZ`) steps by 1 up to 20, by 5 up to 100, by 25 up to 500,
 by 100 above, and goes round at the ends. Search knowledge counts tiles, so a move's record says whether its tile is gone after it and how many
 tiles it opens (`fnc_sendMoves` "leaves", "opens", read by `fnc_afterAction`): three of ten magazines taken leave the tile known. A uniform, vest or backpack lying in a crate counts as worn: what it holds

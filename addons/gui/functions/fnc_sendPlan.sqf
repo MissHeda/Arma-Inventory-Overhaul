@@ -38,8 +38,9 @@ private _parts = {
     _some > 0 && {_some < ((_x select 0) getOrDefault ["count", 1])}
 } count _assigned;
 
-if (count _assigned - _parts < _total) then {
-    _label pushBack format [LLSTRING(Hint_MovedSome), count _assigned - _parts, _total];
+// A tile that went in part counts as moved here - "Moved 0 of 1" would read as if nothing had - and is named after it.
+if (count _assigned < _total || {_parts > 0}) then {
+    _label pushBack format [LLSTRING(Hint_MovedSome), count _assigned, _total];
 };
 
 if (_parts > 0) then {

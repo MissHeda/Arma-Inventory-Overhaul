@@ -13,7 +13,9 @@
  *   - the server's settings (on the server, single player included): set and stored in its profile;
  *   - the mission's (on every machine, each has the mission): set for this session - a mission cannot be written.
  * Called by CBA's event before it puts the settings into effect (XEH_preInit). Run again it finds nothing to do
- * in a profile; a cba_settings.sqf that still sets the size to 1 is read again at every start and turned again.
+ * in a profile. A cba_settings.sqf that still sets the size to 1 is read again at every start: the switch goes
+ * off again (so turning it on in the menu does not last until the line is taken out of the file), and CBA does
+ * not let a value from that file be changed - the size stays 1 there, which lays the tiles out the same way.
  *
  * Arguments:
  * None
@@ -40,9 +42,11 @@ private _count = 0;
     if (([_size, _source] call cba_settings_fnc_get) isEqualTo 1) then {
         private _priority = [_size, _source] call cba_settings_fnc_priority;
 
-        if ([_switch, false, _priority, _source, _store] call cba_settings_fnc_set) then {
-            [_size, 0, _priority, _source, _store] call cba_settings_fnc_set;
+        // Each on its own: CBA answers false for a value that is the same already, which says nothing about the other.
+        private _turned = [_switch, false, _priority, _source, _store] call cba_settings_fnc_set;
+        private _reset = [_size, 0, _priority, _source, _store] call cba_settings_fnc_set;
 
+        if (_turned || {_reset}) then {
             _count = _count + 1;
 
             INFO_3("%1 was 1 (off before 0.7.45) in the %2 settings: %3 is off there now, and the size is back at no limit.",_size,_source,_switch);

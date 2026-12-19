@@ -13,16 +13,20 @@ All notable changes to Enhanced Inventory. The format follows [Keep a Changelog]
   of "240/250". **A crate's only limit is its tiles, not weight - with no limit a crate holds any number of these
   items.** Set a size to cap what a tile, and so a crate, takes. A size of 1 saved by 0.7.44 (its "off") turns the
   new switch off.
-- A selection moved together (double click, drag onto a container) now takes part of a stack that does not fit
-  whole, as a single tile already did: as many as the first container with room has space for, the rest stays, and
-  the hint says "1 only in part".
+- A selection moved together (double click, drag onto a container) now takes part of a stack that no container
+  takes whole, as a single tile already did: as many as the first container with room has space for, the rest
+  stays, the hint says "1 only in part" and the drop shows amber.
 - The mouse wheel on a dragged stack takes larger steps on a large stack (by 1 up to 20, by 5 up to 100, by 25 up to
   500, by 100 above) and goes round at the ends: up from all of it is one, down from one is all of it.
 
 ### Fixed
 
 - A stack of hundreds dragged or quick-moved onto worn gear no longer lays out one test tile per item to find
-  that it does not fit (the window, and the machine that owns the container).
+  that it does not fit (the window, and the machine that owns the container), and a whole tile of magazines leaves
+  its crate in one step instead of one magazine at a time.
+- A selection moved together was planned into every container that had room for it, not only the first: a tile could
+  be sent to the uniform, the vest and the backpack at once, and the extra moves took another stack of the same
+  kind along or failed without a word. One tile is one move now.
 
 ## 0.7.44 - beta
 
