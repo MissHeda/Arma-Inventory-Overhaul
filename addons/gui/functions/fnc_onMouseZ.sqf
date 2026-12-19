@@ -3,8 +3,11 @@
 /*
  * Author: Miss Heda
  * The mouse wheel while a stack is dragged, as in Enhanced First Aid Kits: up one more, down one less
- * of the stack goes - at least one, at most all of it. The middle button takes all of it again
- * (fnc_updateDrag). The columns do not scroll meanwhile (fnc_updateDrag holds them); a single item
+ * of the stack goes - at least one, at most all of it. A stack in a crate may hold hundreds (single items
+ * with no limit on a tile, aio_storage_fnc_stackFor), so the step grows with the count - by 1 up to 20, by 5 up
+ * to 100, by 25 up to 500, by 100 above, on the multiples of the step - and the ends meet: up from all of it
+ * is one, down from one is all of it. Six out of a thousand are six turns up, not 994 down. The middle button
+ * takes all of it again (fnc_updateDrag). The columns do not scroll meanwhile (fnc_updateDrag holds them); a single item
  * leaves the wheel to them. A window that attached (fnc_attach) is offered the wheel first when nothing is
  * dragged (the "wheel" hook). A new count moves the weight card's preview (fnc_previewWeight).
  *
@@ -64,7 +67,24 @@ if (_stack <= 1) exitWith {false};
 if (GVAR(lastWheel) isEqualTo diag_frameNo) exitWith {true};
 
 GVAR(lastWheel) = diag_frameNo;
-GVAR(dragCount) = ((GVAR(dragCount) + ([-1, 1] select (_scroll > 0))) max 1) min _stack;
+private _now = (GVAR(dragCount) max 1) min _stack;
+private _up = _scroll > 0;
+
+GVAR(dragCount) = if (_up) then {
+    // All of it already: round to one.
+    if (_now >= _stack) exitWith {1};
+
+    private _step = [[[100, 25] select (_now < 500), 5] select (_now < 100), 1] select (_now < 20);
+
+    (((floor (_now / _step)) + 1) * _step) min _stack
+} else {
+    // One already: round to all of it.
+    if (_now <= 1) exitWith {_stack};
+
+    private _step = [[[100, 25] select (_now <= 500), 5] select (_now <= 100), 1] select (_now <= 20);
+
+    (((ceil (_now / _step)) - 1) * _step) max 1
+};
 
 // The weight card's preview follows the count (fnc_previewWeight): only moved - what lift made is all there is.
 [uiNamespace getVariable [QGVAR(display), displayNull], uiNamespace getVariable [QGVAR(dragEntry), createHashMap], GVAR(dragCount), false] call FUNC(previewWeight);

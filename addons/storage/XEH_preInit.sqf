@@ -63,6 +63,12 @@ GVAR(stackRoomy) = createHashMap;
 // alone on a tile (KINDS_SINGLE). The kind is the config's, so it is worked out once per class.
 GVAR(stackSingles) = createHashMap;
 
+// 0.7.44 had one slider for that setting, on which 1 meant off; since 0.7.45 it is a switch and a size. A saved 1
+// turns the switch off, once, before CBA puts the values into effect (fnc_migrateCrateStack).
+["CBA_beforeSettingsInitialized", {
+    [] call FUNC(migrateCrateStack);
+}] call CBA_fnc_addEventHandler;
+
 // What a weapon takes in one slot, "weapon|mag", "weapon|mag2" or "weapon|items" (lower case) -> a HashMap of the
 // lower case class names it takes (fnc_slotAccepts). Read from config once per weapon: config does not change
 // during a mission, and asking the engine for the compatible magazines of every slot at every lift is not cheap.

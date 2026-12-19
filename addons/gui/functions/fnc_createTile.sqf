@@ -31,7 +31,8 @@
  * cells under its holes stay as they are - something else may lie there. Its picture, name and count
  * keep to its box, as a rectangle's do.
  *
- * A class that stacks (aio_items_fnc_getInfo "stack" over 1) shows its count of the stack, "3/10", on a
+ * A class that stacks (aio_items_fnc_getInfo "stack" over 1) shows its count of the stack, "3/10" - the count
+ * alone, "240", where the stack has no limit (STACK_UNLIMITED) or the two numbers have no room -, on a
  * small flat box in the bottom right corner in the theme's raised colour (fnc_drawCountBackdrop) - also
  * one alone, so one sees at once that it stacks; one that does not stack shows nothing there.
  * How a magazine's rounds show (theme "tileCount") - in the bottom left corner instead of the right one
@@ -394,13 +395,26 @@ if (_hidden) then {
     private _stackW = 0;
 
     if (_stack > 1) then {
-        private _stackText = format ["%1/%2", _count, _stack];
+        // A stack with no limit (STACK_UNLIMITED: single items in a crate, "Single items per tile" at 0) has no
+        // "of how many": the count stands alone, which is also what keeps hundreds and thousands on a tile of one
+        // cell. Written out digit by digit - a number of a million and more would otherwise read "1e+006".
+        private _countText = _count toFixed 0;
+        private _stackText = [format ["%1/%2", _countText, _stack toFixed 0], _countText] select (_stack >= STACK_UNLIMITED);
         private _stackColor = _theme getOrDefault ["tileCountColor", [1, 1, 1, 1]];
 
-        // A stack has no shorter form, as a magazine's rounds have: where the text size would take it out of the box's room it is
-        // set only as large as fits - never under the size the cell gives.
-        private _stackNeed = (_stackText getTextWidth [_fontBold, _textH]) * TEXT_SLACK + SQUARE(_textH * 1.15 * 0.35);
-        private _stackH = (_textH * (1 min (_innerW / _stackNeed))) max (_textH min _cellText);
+        // Where the text size would take it out of the box's room it is set only as large as fits - never under the
+        // size the cell gives. Where "120/250" has no room even at that size, the count stands alone, as a
+        // magazine's rounds do without their capacity.
+        private _fnc_need = {(_this getTextWidth [_fontBold, _textH]) * TEXT_SLACK + SQUARE(_textH * 1.15 * 0.35)};
+        private _stackNeed = _stackText call _fnc_need;
+        private _stackLeast = _textH min _cellText;
+
+        if (_stackText isNotEqualTo _countText && {_stackNeed * _stackLeast / _textH > _innerW}) then {
+            _stackText = _countText;
+            _stackNeed = _stackText call _fnc_need;
+        };
+
+        private _stackH = (_textH * (1 min (_innerW / _stackNeed))) max _stackLeast;
 
         // Only measured: the label lies on exactly the box and draws it as its own background - one control
         // for the box and its words instead of two, on every stack of the window.

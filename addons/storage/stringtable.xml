@@ -71,10 +71,16 @@ Example: B_Carryall_cbr:6x4+2x3,
 USP_AssaultBackpack*:6x5</English>
         </Key>
         <Key ID="STR_aio_storage_Setting_CrateStack">
+            <English>Single items per tile (0 = unlimited)</English>
+        </Key>
+        <Key ID="STR_aio_storage_Setting_CrateStackOn">
             <English>Stack single items in crates and vehicles</English>
         </Key>
+        <Key ID="STR_aio_storage_Setting_CrateStackOn_Desc">
+            <English>Magazines and other items that do not stack\nshare a tile in crates, vehicles and ground piles.\nMagazines only with equal rounds. Never weapons,\nuniforms, vests or backpacks, never in worn gear.\n\nOff: one tile each, as in what is worn.</English>
+        </Key>
         <Key ID="STR_aio_storage_Setting_CrateStack_Desc">
-            <English>Magazines and other items that do not stack share\na tile up to this many in crates, vehicles and ground\npiles. Magazines only with equal rounds. 1 = off.</English>
+            <English>How many magazines or other single items share\na tile in crates, vehicles and ground piles.\n\n0 = unlimited: all of a kind lie on one tile.\nA crate's only limit is its tiles, not weight, so\nit then holds any number of them. Set a number\nto limit what one tile, and so a crate, takes.</English>
         </Key>
         <Key ID="STR_aio_storage_Setting_LiftLoad">
             <English>Cells decide, not weight</English>

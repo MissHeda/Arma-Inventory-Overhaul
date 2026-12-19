@@ -9,7 +9,8 @@
  *               unit's other containers as fnc_quickMove takes them - seated, the vehicle), from the loot into
  *               the unit's uniform, vest
  *               and backpack. Worked out together (aio_storage_fnc_plan): the largest first, each into
- *               the first container with room, and what finds none stays ("Moved 4 of 6").
+ *               the first container with room, and what finds none stays ("Moved 4 of 6"); a stack that
+ *               goes into none of them whole goes in as far as the first with room has it ("1 only in part").
  *   Drop      - every selected tile not on the ground yet onto the ground: the surface under the feet,
  *               or the vehicle's cargo while seated.
  *
@@ -117,6 +118,8 @@ if (_targets isEqualTo [["ground", objNull]]) then {
     GVAR(instantFrame) = diag_frameNo;
 };
 
-([_items, _targets] call EFUNC(storage,plan)) params ["_assigned"];
+// A stack no target takes whole goes in as far as the first one with room has it, as a single tile's does
+// (fnc_quickMove, fnc_fitCount): a tile of a crate may hold more magazines than anyone carries.
+([_items, _targets, createHashMapFromArray [["partial", true]]] call EFUNC(storage,plan)) params ["_assigned"];
 
 [_assigned, count _items] call FUNC(sendPlan)

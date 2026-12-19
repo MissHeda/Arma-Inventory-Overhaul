@@ -273,7 +273,8 @@ if (isNull _to) exitWith {
     ["none", [], 0, "Failed"] call _fnc_done
 };
 
-private _planOptions = createHashMapFromArray [["start", [_holder, _target getOrDefault ["block", 0]]], ["lifted", _items]];
+// A stack the container has no room for whole goes in as far as there is room (the plan's "partial").
+private _planOptions = createHashMapFromArray [["start", [_holder, _target getOrDefault ["block", 0]]], ["lifted", _items], ["partial", true]];
 ([_items, [[_holder, _target getOrDefault ["root", objNull]]], _planOptions] call EFUNC(storage,plan)) params ["_assigned", "_left"];
 
 ["pack", [_assigned, _left], count _assigned, ["NoRoom", ""] select (_assigned isNotEqualTo [])] call _fnc_done

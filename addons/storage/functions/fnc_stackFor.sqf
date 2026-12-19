@@ -8,12 +8,18 @@
  * A crate full of vials is then a few tiles of twenty-five instead of a mass of tiles of five.
  *
  * Only a class that stacks is multiplied (rounded up, ceil; 1 on the setting switches it off). A class that
- * does not stack by the rules - a stack of 1: magazines, helmets, tools, bulky things - has a setting of its
- * own in those same holders, "Stack single items in crates and vehicles" (aio_storage_crateStack, 1 is off):
- * up to that many share a tile there, and still one a tile in everything that is worn. Magazines share a tile
- * only with the same rounds (fnc_entryKey, fnc_getContents), so a partly used magazine lies apart from the full
- * ones. The kinds that are always alone on a tile (KINDS_SINGLE: weapons, uniforms, vests, backpacks, kits -
- * each carries or holds things of its own) stay 1 everywhere.
+ * does not stack by the rules - a stack of 1: magazines, helmets, tools, bulky things - has two settings of its
+ * own in those same holders: the switch "Stack single items in crates and vehicles" (aio_storage_crateStackOn)
+ * and the size "Single items per tile" (aio_storage_crateStack). On, up to that many share a tile there, and
+ * still one a tile in everything that is worn; a size of 0, the default, is no limit - STACK_UNLIMITED, a number
+ * like any other stack, so every sum with the answer holds, and whoever shows it to the player asks for it. A
+ * size of 1 is one a tile, a size that is no sound number counts as off. Magazines share a tile only with the
+ * same rounds (fnc_entryKey, fnc_getContents), so a partly used magazine lies apart from the full ones. The
+ * kinds that are always alone on a tile (KINDS_SINGLE: weapons, uniforms, vests, backpacks, kits - each carries
+ * or holds things of its own) stay 1 everywhere.
+ *
+ * Free cells are a crate's only limit (fnc_getMaxLoad: the config's load only sizes the grid), so with no limit
+ * on the stack a crate takes any number of such a class - one tile per class, and per rounds for magazines.
  *
  * A uniform, vest or backpack lying in a crate is a worn kind of container as well: what it holds goes by
  * its own stack, so the same pile is the same tiles once it is put on. A kit (a holder that is a key, not an
@@ -32,7 +38,7 @@
  * 2: The class's own stack when the caller has read it already (default: read here) <NUMBER>
  *
  * Return Value:
- * How many may share a tile there, at least 1 <NUMBER>
+ * How many may share a tile there, at least 1; STACK_UNLIMITED for no limit <NUMBER>
  *
  * Whether a class stacks at all is therefore a question of the holder: ask this function, not the class's
  * own stack.
@@ -54,10 +60,23 @@ _stack = floor _stack;
 // A kit (a holder that is a key) and no holder at all: the plain stack.
 if (_holder isEqualType "" || {isNull _holder}) exitWith {_stack};
 
-// The setting that counts for this class: the multiplier for one that stacks, the crate stack for one that does not.
-private _setting = missionNamespace getVariable [[QGVAR(crateStack), QGVAR(stackMultiplier)] select (_stack > 1), 1];
+// The setting that counts for this class: the multiplier for one that stacks, the crate stack for one that does
+// not - with its switch, and 0 for no limit.
+private _stacks = _stack > 1;
+private _setting = if (_stacks) then {
+    missionNamespace getVariable [QGVAR(stackMultiplier), 1]
+} else {
+    [1, missionNamespace getVariable [QGVAR(crateStack), 0]] select ((missionNamespace getVariable [QGVAR(crateStackOn), true]) isEqualTo true)
+};
 
-if (!(_setting isEqualType 0) || {!finite _setting} || {_setting <= 1}) exitWith {_stack};
+if (!(_setting isEqualType 0) || {!finite _setting}) exitWith {_stack};
+
+if (!_stacks) then {
+    _setting = floor _setting;
+};
+
+// Off: a multiplier of 1 or less, a crate stack of 1 or below 0.
+if ([_setting <= 1, _setting == 1 || {_setting < 0}] select !_stacks) exitWith {_stack};
 
 // Whether a holder of this class is one nobody wears: not a uniform's or vest's container (a Supply class), not
 // a backpack and not a unit. Worked out once per class.
@@ -73,7 +92,7 @@ if (isNil "_roomy") then {
 
 if (!_roomy) exitWith {_stack};
 
-if (_stack > 1) exitWith {ceil (_stack * _setting)};
+if (_stacks) exitWith {ceil (_stack * _setting)};
 
 // A class that does not stack by the rules: all but the kinds that are always alone on a tile. Worked out once
 // per class - the kind is the config's, no rule changes it.
@@ -89,4 +108,7 @@ if (isNil "_shares") then {
     GVAR(stackSingles) set [_lower, _shares];
 };
 
-if (_shares) then {(floor _setting) max 1} else {1}
+if (!_shares) exitWith {1};
+
+// 0 is no limit.
+[_setting min STACK_UNLIMITED, STACK_UNLIMITED] select (_setting < 1)

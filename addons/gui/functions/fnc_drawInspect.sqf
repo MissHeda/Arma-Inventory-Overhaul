@@ -136,7 +136,10 @@ if (_count > 1) then {
 
 private _stack = [_holder, _class, _info getOrDefault ["stack", 1]] call EFUNC(storage,stackFor);
 
-_rows pushBack [LLSTRING(Inspect_Stackable), [LLSTRING(Inspect_No), format [LLSTRING(Inspect_YesUpTo), _stack]] select (_stack > 1)];
+// A stack with no limit (STACK_UNLIMITED) is said in words, never as the number that stands for it.
+private _stackable = [format [LLSTRING(Inspect_YesUpTo), _stack toFixed 0], LLSTRING(Inspect_YesUnlimited)] select (_stack >= STACK_UNLIMITED);
+
+_rows pushBack [LLSTRING(Inspect_Stackable), [LLSTRING(Inspect_No), _stackable] select (_stack > 1)];
 
 private _capacity = _info getOrDefault ["capacity", 0];
 

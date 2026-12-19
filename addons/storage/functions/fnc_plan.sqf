@@ -21,7 +21,12 @@
  * count for the ones after, so a class that is moved in pieces fills the partial stacks first. A tile that
  * stays in the holder it lies in joins nothing there (it is laid down, not put) and always takes a spot.
  * The stack is the target's own (fnc_stackFor): a tile of 15 from a crate meets a stack of 5 in a vest, so it
- * takes three spots there - all three or the target is passed over, as the put would bounce it.
+ * takes three spots there - all three or the target is passed over, as the put would bounce it. With the
+ * option "partial" a target that has room for only some of them takes those: the stacks of its key that are not
+ * full and every tile it has a spot for - a tile of two hundred magazines from a crate fills the six free cells
+ * of a vest. That is assigned with the cell [] (the put finds the spots the plan kept for it) and with how many
+ * go as a fifth part; the rest of the tile stays where it lies and is not tried on the targets after - one tile
+ * is one move.
  *
  * Arguments:
  * 0: Items, entries as the window's tiles are - "class", "count", "key", "block", "col", "row", and
@@ -31,13 +36,14 @@
  *    "start"  - [holder, compartment]: that compartment of that target is tried first
  *    "lifted" - items treated as gone from where they lie, as they are dragged away (default: none)
  *    "order"  - "size" (largest first, default) or "given"
+ *    "partial" - a stack that does not go into a target whole goes in as far as there is room (default: false)
  *
  * Return Value:
  * [assigned, left] <ARRAY>
  *   assigned - [[item, holder, root, cell], ...] in the order they were planned; cell is [col, row,
  *              compartment], with [.., width, height, 1] when it lies turned (rot 1, a quarter
  *              clockwise), [] for the ground and for a stack that joins others without a cell of its
- *              own <ARRAY>
+ *              own; with "partial", a fifth part says how many of the tile go when not all of it does <ARRAY>
  *   left     - the items no target had room for <ARRAY>
  *
  * Example:
@@ -51,6 +57,7 @@ params [["_items", [], [[]]], ["_targets", [], [[]]], ["_options", createHashMap
 private _order = _options getOrDefault ["order", "size"];
 private _start = _options getOrDefault ["start", []];
 private _lifted = _options getOrDefault ["lifted", []];
+private _partial = (_options getOrDefault ["partial", false]) isEqualTo true;
 
 if (_items isEqualTo [] || {_targets isEqualTo []}) exitWith {[[], +_items]};
 
@@ -443,7 +450,29 @@ private _left = [];
             _marked pushBack (_claim select 1);
         };
 
-        // Not every tile has a spot here: what was taken for the others is free again, and the next target is tried.
+        // Not every tile has a spot here. As far as there is room ("partial"): what joins the stacks that are there
+        // and a full tile for every spot found go, the cells stay taken for them, and the rest of the tile stays
+        // where it lies. Never within its own holder - there it is laid down, not put.
+        if (count _cells < _tiles && {_partial} && {isNull _inside} && {(_item getOrDefault ["holder", objNull]) isNotEqualTo _holder}) then {
+            private _some = (count _cells) * _stackSize;
+
+            {
+                _some = _some + (_x select 1);
+            } forEach _fills;
+
+            if (_some > 0) then {
+                // Only the rooms it fills are used up: the tiles it opens are full.
+                _remaining = 0;
+                call _fnc_fill;
+
+                _assigned pushBack [_item, _holder, _root, [], _some];
+                _done = true;
+            };
+        };
+
+        if (_done) then {break};
+
+        // Else what was taken for the others is free again, and the next target is tried.
         if (count _cells < _tiles) then {
             {
                 _x call _fnc_unmark;

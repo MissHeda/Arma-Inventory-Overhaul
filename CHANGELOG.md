@@ -2,6 +2,28 @@
 
 All notable changes to Enhanced Inventory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.7.45 - beta
+
+### Changed
+
+- Stacking single items in crates, vehicles and piles on the ground (0.7.44) is now a switch and a size (Mia): "Stack
+  single items in crates and vehicles" (`aio_storage_crateStackOn`, on by default) turns it on or off, "Single items
+  per tile (0 = unlimited)" (`aio_storage_crateStack`, 0 to 100) says how many share a tile. The default is 0, no
+  limit: all magazines of a class with the same rounds lie on one tile, which shows the count alone ("240") instead
+  of "240/250". **A crate's only limit is its tiles, not weight - with no limit a crate holds any number of these
+  items.** Set a size to cap what a tile, and so a crate, takes. A size of 1 saved by 0.7.44 (its "off") turns the
+  new switch off.
+- A selection moved together (double click, drag onto a container) now takes part of a stack that does not fit
+  whole, as a single tile already did: as many as the first container with room has space for, the rest stays, and
+  the hint says "1 only in part".
+- The mouse wheel on a dragged stack takes larger steps on a large stack (by 1 up to 20, by 5 up to 100, by 25 up to
+  500, by 100 above) and goes round at the ends: up from all of it is one, down from one is all of it.
+
+### Fixed
+
+- A stack of hundreds dragged or quick-moved onto worn gear no longer lays out one test tile per item to find
+  that it does not fit (the window, and the machine that owns the container).
+
 ## 0.7.44 - beta
 
 ### Added
