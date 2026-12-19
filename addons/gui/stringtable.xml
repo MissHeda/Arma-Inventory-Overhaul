@@ -232,6 +232,9 @@
         <Key ID="STR_aio_gui_Hint_Moved">
             <English>It moved meanwhile - try again</English>
         </Key>
+        <Key ID="STR_aio_gui_Hint_MovedPart">
+            <English>%1 only in part</English>
+        </Key>
         <Key ID="STR_aio_gui_Hint_MovedSome">
             <English>Moved %1 of %2 - no room for the rest</English>
         </Key>
@@ -444,6 +447,9 @@
         </Key>
         <Key ID="STR_aio_gui_Inspect_WeightEach">
             <English>Weight each</English>
+        </Key>
+        <Key ID="STR_aio_gui_Inspect_YesUnlimited">
+            <English>Yes, no limit here</English>
         </Key>
         <Key ID="STR_aio_gui_Inspect_YesUpTo">
             <English>Yes, up to %1</English>

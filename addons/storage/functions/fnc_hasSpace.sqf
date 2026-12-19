@@ -12,7 +12,8 @@
  * stacks with magazines of the same rounds) - the layout never merges into a tile; two tiles of a class
  * that are both partly filled (fnc_getContents, the places' counts) are two tiles, each with its room - and
  * only what is left over needs free spots, one per stack's worth. That is what a put without a cell does
- * (fnc_opPut), so the answer holds for Quick move and the plan.
+ * (fnc_opPut), so the answer holds for Quick move and the plan. A count that would open more tiles than the
+ * container has cells is refused without a layout.
  *
  * Arguments:
  * 0: Container, or the key of a grid with no object <OBJECT or STRING>
@@ -34,7 +35,9 @@ private _isKey = _container isEqualType "";
 
 if (_isKey && {_container isEqualTo ""}) exitWith {false};
 if (!_isKey && {isNull _container}) exitWith {false};
-if (([_container] call FUNC(getBlocks)) isEqualTo []) exitWith {true};
+private _blocks = [_container] call FUNC(getBlocks);
+
+if (_blocks isEqualTo []) exitWith {true};
 
 private _class = _entry getOrDefault ["class", ""];
 private _count = (_entry getOrDefault ["count", 1]) max 1;
@@ -73,6 +76,16 @@ if (_stack > 1) then {
 };
 
 if (_left <= 0) exitWith {true};
+
+// More tiles than the container has cells never fit, and are not laid out to find that out: a tile of a crate
+// may hold thousands (a stack with no limit, fnc_stackFor) that are a tile each in a vest.
+private _cells = 0;
+
+{
+    _cells = _cells + (_x select 0) * (_x select 1);
+} forEach _blocks;
+
+if (ceil (_left / _stack) > _cells) exitWith {false};
 
 // The rest needs a free spot for each stack's worth.
 private _probes = [];

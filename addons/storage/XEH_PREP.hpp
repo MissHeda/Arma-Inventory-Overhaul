@@ -10,6 +10,7 @@ PREP(getMass);
 PREP(getLayout);
 PREP(entryKey);
 PREP(stackCounts);
+PREP(migrateCrateStack);
 PREP(stackFor);
 PREP(setCount);
 PREP(setRecords);

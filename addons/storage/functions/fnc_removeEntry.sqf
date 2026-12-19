@@ -168,8 +168,24 @@ switch (true) do {
         };
 
         private _rounds = call _fnc_rounds;
+        private _single = _count;
 
-        for "_i" from 1 to _count do {
+        // A tile that names its rounds gives them up in one command (a negative count takes magazines out, Arma 3
+        // 2.14): a tile of a crate may hold hundreds (a stack with no limit, fnc_stackFor), and one by one each of
+        // them reads the whole cargo twice. What is still owed after it - the command took fewer than asked - goes
+        // one by one below, as all of them did before 0.7.45.
+        if (_hasAmmo && {_count > 1}) then {
+            private _there = {_x isEqualTo _ammo} count _rounds;
+            private _bulk = _count min _there;
+
+            if (_bulk > 0) then {
+                _container addMagazineAmmoCargo [_class, -_bulk, _ammo];
+            };
+
+            _single = _bulk - (_there - ({_x isEqualTo _ammo} count (call _fnc_rounds)));
+        };
+
+        for "_i" from 1 to _single do {
             private _now = call _fnc_rounds;
 
             if (_hasAmmo && {!(_ammo in _now)}) exitWith {};

@@ -144,6 +144,13 @@
 // only, never inside a macro's arguments.
 #define KINDS_SINGLE ["rifle", "handgun", "launcher", "binocular", "uniform", "vest", "backpack", "kit"]
 
+// A stack with no limit: what aio_storage_fnc_stackFor answers for a class that does not stack by the rules, in a
+// crate, a vehicle or a pile on the ground, while "Single items per tile" (aio_storage_crateStack) is 0. A number
+// like any other stack, so every sum with it holds (how many tiles a count opens, the room left on a tile) - far
+// above what a cargo holds and far below where a number stops counting in ones (2^24). What shows a stack to the
+// player asks for it and shows the count alone (aio_gui_fnc_createTile, aio_gui_fnc_drawInspect).
+#define STACK_UNLIMITED 1000000
+
 // What lies around a player: at most this many boxes of their own, within this height of the feet - the
 // same floor (aio_storage_fnc_isNear, aio_storage_fnc_groundPos). Storage and the window both read
 // them.

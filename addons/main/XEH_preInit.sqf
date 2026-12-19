@@ -26,7 +26,8 @@ GVAR(retiredSettings) = ["gui_animation"];
 // The topics the server settings are shown under, in the wizard and in CBA's menu alike: [id, CBA's sub-category
 // (a stringtable key), [setting's name, ...]]. The wizard names a topic by its id (Topic_<id> of its stringtable)
 // and shows its settings in the order given here - numbers before switches, switches before lists, lists before
-// text boxes, but for the master switch of the weight tiers, first of its topic. CBA sorts its sub-categories by
+// text boxes, but for the master switch of the weight tiers, first of its topic, and the switch of the crate stack,
+// which stands before the size it switches. CBA sorts its sub-categories by
 // name and the settings in one by the order they were registered in. "containers" shares CBA's sub-category with
 // the older container table, "grids" holds the settings the wizard draws no control for (hidden), beside the
 // rules. A setting that is registered but named nowhere here goes under "Other" in both; one whose addon is not
@@ -35,7 +36,7 @@ GVAR(topics) = [
     ["looting", ELSTRING(setup,Topic_looting), [
         "aio_gui_searchTime", "aio_gui_searchTimeUniform", "aio_gui_searchTimeVest", "aio_gui_searchTimeBackpack",
         "aio_gui_searchTimeCrate", "aio_gui_searchTimeVehicle", "aio_gui_searchTimeGround", "aio_gui_searchTimeBody",
-        "aio_storage_nearbyRange", "aio_storage_stackMultiplier", "aio_storage_crateStack", "aio_gui_handDrop", "aio_gui_handMove", "aio_gui_handEquip",
+        "aio_storage_nearbyRange", "aio_storage_stackMultiplier", "aio_storage_crateStackOn", "aio_storage_crateStack", "aio_gui_handDrop", "aio_gui_handMove", "aio_gui_handEquip",
         "aio_gui_waitMove", "aio_gui_waitDrop", "aio_gui_waitWorn", "aio_gui_waitEquip",
         "aio_gui_searchBodies", "aio_gui_searchPersons",
         "aio_gui_searchContainers", "aio_gui_searchZeus", "aio_gui_searchGround", "aio_gui_searchOnClick", "aio_gui_soundsWorld"

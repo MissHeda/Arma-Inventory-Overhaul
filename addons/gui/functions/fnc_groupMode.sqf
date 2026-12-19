@@ -273,7 +273,13 @@ if (isNull _to) exitWith {
     ["none", [], 0, "Failed"] call _fnc_done
 };
 
-private _planOptions = createHashMapFromArray [["start", [_holder, _target getOrDefault ["block", 0]]], ["lifted", _items]];
+// A stack the container has no room for whole goes in as far as there is room (the plan's "partial").
+private _planOptions = createHashMapFromArray [["start", [_holder, _target getOrDefault ["block", 0]]], ["lifted", _items], ["partial", true]];
 ([_items, [[_holder, _target getOrDefault ["root", objNull]]], _planOptions] call EFUNC(storage,plan)) params ["_assigned", "_left"];
 
-["pack", [_assigned, _left], count _assigned, ["NoRoom", ""] select (_assigned isNotEqualTo [])] call _fnc_done
+// A stack of which only a part goes does not count as fitting, so the drop shows amber and not green - but the
+// drop is still taken when a part is all that goes.
+private _parts = {(_x param [4, -1]) > 0} count _assigned;
+private _fitting = (count _assigned - _parts) max ([0, 1] select (_parts > 0));
+
+["pack", [_assigned, _left], _fitting, ["NoRoom", ""] select (_assigned isNotEqualTo [])] call _fnc_done

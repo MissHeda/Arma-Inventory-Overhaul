@@ -499,18 +499,40 @@ stacks first, then the remainder. A tile of the hidden holder (Strict mode) and 
 tiles lie: `getInfo "stack"` in a uniform, vest, backpack or kit, and that times the server setting `aio_storage_stackMultiplier` (1 to 10,
 default 5, 1 is off; Looting and searching on the wizard's General page), rounded up, in a crate, a vehicle or a pile on the ground - a
 holder that is no `ContainerSupply` (a uniform's or vest's container), no `Bag_Base` (a backpack) and no `CAManBase`, worked out once per
-type in `GVAR(stackRoomy)`. A class that does not stack (stack 1) goes by a second server setting in those roomy holders,
-`aio_storage_crateStack` (1 to 50, default 10, 1 is off; 0.7.44, Suße Phoenix): magazines, grenades, attachments, bulky single
+type in `GVAR(stackRoomy)`. A class that does not stack (stack 1) goes by two more server settings in those roomy holders, the
+switch `aio_storage_crateStackOn` (default on) and the size `aio_storage_crateStack` (0 to 100, default 0; 0.7.44, Suße Phoenix;
+switch and no limit 0.7.45, Mia): magazines, grenades, attachments, bulky single
 items lie that many to a tile there - but never a weapon, uniform, vest, backpack or kit (`KINDS_SINGLE`, main's `script_macros.hpp`)
 and never a class without a kind, cached per class in `GVAR(stackSingles)` (emptied on `aio_items_rulesChanged`). Which setting
 applies is decided by the class's own stack (over 1: the multiplier, 1: the crate stack), so the two never multiply each other.
+**No limit** is the size 0: `fnc_stackFor` answers `STACK_UNLIMITED` (1000000, main's `script_macros.hpp`), a number like any other
+stack, so every caller's sum holds (`ceil (count / stack)` tiles, `stack - count` room); only what shows it asks for it -
+`aio_gui_fnc_createTile` writes the count alone ("240", with `toFixed`, also where "n/max" has no room on the tile) and
+`fnc_drawInspect` says "Yes, no limit here". A size of 1 is one a tile; a size that is no sound number or below 0 counts as off.
+**Capacity:** free cells are a crate's only limit (`fnc_getMaxLoad` only sizes the grid, `addItemCargoGlobal` asks no load), so
+with no limit a crate holds any number of such a class, one tile per class and rounds - the setting's tooltip says so. The
+engine's own `canAdd` still goes by the config load: a crate filled past it refuses what asks the engine first
+(`aio_compat_antistasi_fnc_canAdd`, other mods' pick-ups). **Counts in the thousands:** nothing may run once per item of a tile.
+`fnc_hasSpace` and `fnc_opPut` refuse a count that would open more tiles than the holder has cells before any layout or spot
+search; `fnc_plan` stops claiming at the first tile without a spot; `aio_gui_fnc_fitCount` halves; `fnc_removeEntry` takes a
+tile's magazines out with one `addMagazineAmmoCargo [class, -n, rounds]` (2.14) and goes one by one only for what that left.
+`fnc_plan` assigns an item once (0.7.45: the target loop ends at the first target that takes it - before, the targets after it
+were asked as well and a tile could be planned into several). Turning the switch off (or the
+size down) on a full crate is the one thing that costs: `fnc_stackCounts` then opens `total / stack` tiles, most of them overflow.
+**0.7.44's saved value:** its one slider went from 1 to 50 with 1 for off; `fnc_migrateCrateStack` (CBA's
+`CBA_beforeSettingsInitialized`) turns the switch off and resets the size where a source still holds 1.
 **Magazines keep their rounds:** a tile's key is `class|m<rounds>` (`fnc_entryKey`), so only magazines with the same number of
 rounds share a tile and a partly used one lies in a tile of its own count; the badge shows the count bottom right and the rounds
 bottom left. A stack taken to a worn container is cut into one tile each (`fnc_plan`, `fnc_opPut`: a count over 1 into a holder of
 stack 1 opens one tile per piece); a drop or a quick move of more than fit moves as many as fit and says so (`aio_gui_fnc_fitCount`,
-hint "MovedSome"; a quick move has `fnc_fitCount` count that room as given away, its fourth argument), "Take all" and a drag of
-several tiles stay all or nothing per tile (`fnc_groupMode` does not keep an arrangement with a stack larger than a tile of the target
-holds - the plan packs it). Search knowledge counts tiles, so a move's record says whether its tile is gone after it and how many
+hint "MovedSome"; a quick move has `fnc_fitCount` count that room as given away, its fourth argument), a selection moved together does the same per tile since 0.7.45 (`fnc_plan`'s option "partial", asked for by `fnc_quickMoveGroup` and
+`fnc_groupMode`'s "pack": every target is asked for the whole tile first, and only a tile none takes whole is tried once more - then
+the stacks of the key that are not full and a full tile per spot found go, to the first target with
+room only - one tile is one move; the assignment's fifth part is the count, `fnc_sendPlan` puts it on the move, counts the tile as
+moved and adds "1 only in part" to the hint, `fnc_groupMode` does not count it as fitting, so the drop shows amber; the move goes
+by the first fit, which is usually but not always the cells the plan kept; `fnc_groupMode` does not keep an arrangement with a stack larger than a tile of the target
+holds - the plan packs it). The wheel on a dragged stack (`fnc_onMouseZ`) steps by 1 up to 20, by 5 up to 100, by 25 up to 500,
+by 100 above, and goes round at the ends. Search knowledge counts tiles, so a move's record says whether its tile is gone after it and how many
 tiles it opens (`fnc_sendMoves` "leaves", "opens", read by `fnc_afterAction`): three of ten magazines taken leave the tile known. A uniform, vest or backpack lying in a crate counts as worn: what it holds
 goes by the plain stack, so the same pile is the same tiles once it is put on. `fnc_getContents` (the cut into tiles, and `fnc_stackCounts`
 with it), `fnc_hasSpace`, `fnc_plan`, `fnc_opPut`, `fnc_setPlace` (a record's count is cut to it), the tile's "3/10" badge, the inspect card's
@@ -3493,7 +3515,8 @@ out of them (kept once the scenario is saved). The wizard's Import still reads a
 | `aio_storage_containerTable` | EDITBOX | global | "" | `class:N` or `class:WxH+WxH`; wins over the text |
 | `aio_storage_nearbyRange` | SLIDER 1 to 5 | global | 3 | m, how far crates and piles count as nearby |
 | `aio_storage_stackMultiplier` | SLIDER 1 to 10 | global | 5 | "Stack multiplier for crates and vehicles": what stacks stacks this many times higher in a crate, a vehicle or a pile on the ground, not in what is worn (section 3, `fnc_stackFor`); 1 is off |
-| `aio_storage_crateStack` | SLIDER 1 to 50 | global | 10 | "Stack single items in crates and vehicles": what does not stack (magazines with the same rounds, grenades, attachments) lies this many to a tile in a crate, a vehicle or a pile on the ground; never weapons, uniforms, vests, backpacks, kits, never in what is worn (section 3, `fnc_stackFor`); 1 is off |
+| `aio_storage_crateStack` | SLIDER 0 to 100 | global | 0 | "Single items per tile (0 = unlimited)": what does not stack (magazines with the same rounds, grenades, attachments) lies this many to a tile in a crate, a vehicle or a pile on the ground; never weapons, uniforms, vests, backpacks, kits, never in what is worn (section 3, `fnc_stackFor`); 0 is no limit - a crate then holds any number of them, its tiles are its only limit; 1 is one a tile |
+| `aio_storage_crateStackOn` | CHECKBOX | global | on | "Stack single items in crates and vehicles": the switch for the row above; off, every such item has a tile of its own in a crate as well |
 | `aio_storage_useUniform`, `useVest`, `useBackpack` | LIST | global | `all` | "Use items from the uniform / vest / backpack": `all` Everything, `list` Only whitelisted (items with `use=` for it), `none` Nothing, `strict` Strict (hidden) - Only whitelisted, and the blocked items are kept out of the cargo in the unit's hidden holder; what the padlocks, the hotbar, the window's use rows and the reload key honour (section 3, Use from containers and Strict mode) |
 | `aio_gui_cellScale` | SLIDER 0.8 to 1.3 | client | 1.1 | tile scale: the cell size, capped where the columns no longer fit; an open window is built again at once (`fnc_sizeChanged`); also the size popover's Tiles |
 | `aio_gui_textSize` | SLIDER 0.8 to 1.4 | client | 1 | text size: multiplies the text scale the tiles give (`fnc_textScale`), still at least `TEXT_MIN_PX`, and the name and counts on a tile (`fnc_createTile`); live as the tile scale; the size popover's Text |

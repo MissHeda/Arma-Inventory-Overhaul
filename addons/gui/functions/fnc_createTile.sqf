@@ -31,7 +31,8 @@
  * cells under its holes stay as they are - something else may lie there. Its picture, name and count
  * keep to its box, as a rectangle's do.
  *
- * A class that stacks (aio_items_fnc_getInfo "stack" over 1) shows its count of the stack, "3/10", on a
+ * A class that stacks (aio_items_fnc_getInfo "stack" over 1) shows its count of the stack, "3/10" - the count
+ * alone, "240", where the stack has no limit (STACK_UNLIMITED) or the two numbers have no room -, on a
  * small flat box in the bottom right corner in the theme's raised colour (fnc_drawCountBackdrop) - also
  * one alone, so one sees at once that it stacks; one that does not stack shows nothing there.
  * How a magazine's rounds show (theme "tileCount") - in the bottom left corner instead of the right one
@@ -392,15 +393,29 @@ if (_hidden) then {
     // count (fnc_drawSlot, fnc_drawCountBackdrop).
     private _stack = [_grid getOrDefault ["container", objNull], _entry get "class", _info getOrDefault ["stack", 1]] call EFUNC(storage,stackFor);
     private _stackW = 0;
+    private _stackBoxH = 0;
 
     if (_stack > 1) then {
-        private _stackText = format ["%1/%2", _count, _stack];
+        // A stack with no limit (STACK_UNLIMITED: single items in a crate, "Single items per tile" at 0) has no
+        // "of how many": the count stands alone, which is also what keeps hundreds and thousands on a tile of one
+        // cell. Written out digit by digit - a number of a million and more would otherwise read "1e+006".
+        private _countText = _count toFixed 0;
+        private _stackText = [format ["%1/%2", _countText, _stack toFixed 0], _countText] select (_stack >= STACK_UNLIMITED);
         private _stackColor = _theme getOrDefault ["tileCountColor", [1, 1, 1, 1]];
 
-        // A stack has no shorter form, as a magazine's rounds have: where the text size would take it out of the box's room it is
-        // set only as large as fits - never under the size the cell gives.
-        private _stackNeed = (_stackText getTextWidth [_fontBold, _textH]) * TEXT_SLACK + SQUARE(_textH * 1.15 * 0.35);
-        private _stackH = (_textH * (1 min (_innerW / _stackNeed))) max (_textH min _cellText);
+        // Where the text size would take it out of the box's room it is set only as large as fits - never under the
+        // size the cell gives. Where "120/250" has no room even at that size, the count stands alone, as a
+        // magazine's rounds do without their capacity.
+        private _fnc_need = {(_this getTextWidth [_fontBold, _textH]) * TEXT_SLACK + SQUARE(_textH * 1.15 * 0.35)};
+        private _stackNeed = _stackText call _fnc_need;
+        private _stackLeast = _textH min _cellText;
+
+        if (_stackText isNotEqualTo _countText && {_stackNeed * _stackLeast / _textH > _innerW}) then {
+            _stackText = _countText;
+            _stackNeed = _stackText call _fnc_need;
+        };
+
+        private _stackH = (_textH * (1 min (_innerW / _stackNeed))) max _stackLeast;
 
         // Only measured: the label lies on exactly the box and draws it as its own background - one control
         // for the box and its words instead of two, on every stack of the window.
@@ -420,6 +435,8 @@ if (_hidden) then {
         } else {
             _stackW = _boxRect select 2;
         };
+
+        _stackBoxH = _boxRect select 3;
 
         private _stackLabel = [
             _display, _parent, _boxRect, _stackText, _stackH, _stackColor, _fontBold, [2, 1] select _noBox, "stack"
@@ -446,6 +463,19 @@ if (_hidden) then {
     private _roundY = [[0, _cornerY] select _roundBR, [0, _cornerY] select _roundBL] select _leftSide;
     private _room = [_innerW, (_innerW - _stackW - _padX) max (_innerW * 0.25)] select _leftSide;
 
+    // Beside a count of hundreds on a tile one cell wide the rounds have no room left, not even without their
+    // capacity ("30" under "1440"): they stand above the count's box then, over the tile's whole width. Measured
+    // without the slack a pill has around its words - squeezed a little ("30" beside "25") they still read.
+    private _lift = 0;
+
+    if (
+        _leftSide
+        && {(((str _ammo) getTextWidth [_amountFont, _textH]) + SQUARE(_textH * 0.2)) > (_innerW - _stackW - _padX)}
+    ) then {
+        _lift = _stackBoxH + _padY * 0.5;
+        _room = _innerW;
+    };
+
     // Rounds that do not fit with the capacity show on their own.
     private _shortened = false;
 
@@ -461,7 +491,7 @@ if (_hidden) then {
         case "pill": {
             private _pillW = (_amountW + SQUARE(_boxH * 0.5)) max SQUARE(_boxH);
             private _pillX = [_left + _width - _padX - _pillW - _roundX, _left + _padX + _roundX] select _leftSide;
-            private _pill = [_pillX, _bottom - _padY * 0.5 - _boxH - _roundY, _pillW, _boxH];
+            private _pill = [_pillX, _bottom - _padY * 0.5 - _boxH - _roundY - _lift, _pillW, _boxH];
 
             // A square look keeps its count box square, as it keeps everything else.
             private _pillRadius = [0, _boxH / 2] select ((_theme getOrDefault ["radius", 0]) > 0);
@@ -479,7 +509,7 @@ if (_hidden) then {
         case "badge": {
             // Flush with the tile's corner, or sitting on the ammo bar - the left one already.
             private _badgeW = _amountW + SQUARE(_boxH * 0.4);
-            private _badge = [_left + _roundX, ([_bottom - _boxH, _bottom - _padY * 0.5 - _boxH] select (_bottom < _top + _height)) - _roundY, _badgeW, _boxH];
+            private _badge = [_left + _roundX, ([_bottom - _boxH, _bottom - _padY * 0.5 - _boxH] select (_bottom < _top + _height)) - _roundY - _lift, _badgeW, _boxH];
 
             _controls append ([_display, _parent, _badge, _theme getOrDefault ["tileCountBg", [0.84, 0.54, 0.1, 1]], 0] call FUNC(uiPanel));
 
@@ -504,7 +534,7 @@ if (_hidden) then {
 
             private _backdrop = [
                 _display, _parent, _widest, _amountFont, _textH, [_left + _width - _padX - _roundX, _left + _padX + _roundX] select _leftSide,
-                _countBottom - _roundY, _room, _theme, false, _leftSide
+                _countBottom - _roundY - _lift, _room, _theme, false, _leftSide
             ] call FUNC(drawCountBackdrop);
 
             _backdrop params ["_backdropControls", "_backdropRect"];
@@ -513,7 +543,7 @@ if (_hidden) then {
 
             private _label = if (_backdropRect isEqualTo []) then {
                 [
-                    _display, _parent, [_left + _padX, _countBottom - _textH * 1.15, _innerW, _textH * 1.15], _amount, _textH,
+                    _display, _parent, [_left + _padX, _countBottom - _textH * 1.15 - _lift, _innerW, _textH * 1.15], _amount, _textH,
                     _theme getOrDefault ["text", [1, 1, 1, 1]], _amountFont, parseNumber !_leftSide, "ammo"
                 ] call FUNC(uiLabel)
             } else {

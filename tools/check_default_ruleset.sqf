@@ -358,9 +358,13 @@ private _groupIds = (_compiled get "groupOrder") - ["medical", "stack_20", "stac
 // aio_storage_fnc_stackFor: a crate multiplies a class that stacks (FirstAidKit stacks 5 in the default) by the stack
 // multiplier and lays a class that does not stack (a magazine) as many to a tile as the crate stack says - never both,
 // never a weapon, a uniform, a vest, a backpack or an unknown class. A worn container and a kit get neither, 1 turns
-// each off, and a setting that is no sound number counts as off. Both settings are put back afterwards.
+// each off, and a setting that is no sound number counts as off. A crate stack of 0 is no limit (1000000,
+// STACK_UNLIMITED), and its switch (aio_storage_crateStackOn, a third part of the row's second entry: [size, on])
+// turns it off whatever the size. The settings are put back afterwards.
 private _stackSaved = missionNamespace getVariable ["aio_storage_stackMultiplier", 1];
-private _crateStackSaved = missionNamespace getVariable ["aio_storage_crateStack", 1];
+private _crateStackSaved = missionNamespace getVariable ["aio_storage_crateStack", 0];
+private _crateStackOnSaved = missionNamespace getVariable ["aio_storage_crateStackOn", true];
+private _unlimited = 1000000;
 private _crate = createVehicle ["Box_NATO_Ammo_F", [0, 0, 0], [], 0, "CAN_COLLIDE"];
 private _worn = [vestContainer player, backpackContainer player, uniformContainer player] select {!isNull _x};
 private _magazine = "30Rnd_65x39_caseless_mag";
@@ -368,15 +372,24 @@ private _magazine = "30Rnd_65x39_caseless_mag";
 {
     _x params ["_multiplier", "_crateStack", "_holder", "_class", "_wantedStack"];
 
+    // The crate stack alone is with the switch on; [size, on] says the switch too.
+    private _crateStackOn = true;
+
+    if (_crateStack isEqualType []) then {
+        _crateStackOn = _crateStack param [1, true];
+        _crateStack = _crateStack param [0, 0];
+    };
+
     missionNamespace setVariable ["aio_storage_stackMultiplier", _multiplier];
     missionNamespace setVariable ["aio_storage_crateStack", _crateStack];
+    missionNamespace setVariable ["aio_storage_crateStackOn", _crateStackOn];
 
     private _gotStack = [_holder, _class] call aio_storage_fnc_stackFor;
 
     if (_gotStack isNotEqualTo _wantedStack) then {
         [
             "stack",
-            format ["STACKFOR x%1 single %2: %3 in %4: expected %5, now %6", _multiplier, _crateStack, _class, str _holder, _wantedStack, _gotStack]
+            format ["STACKFOR x%1 single %2 (%7): %3 in %4: expected %5, now %6", _multiplier, _crateStack, _class, str _holder, _wantedStack, _gotStack, ["off", "on"] select (_crateStackOn isEqualTo true)]
         ] call _fnc_count;
     };
 } forEach ([
@@ -389,7 +402,22 @@ private _magazine = "30Rnd_65x39_caseless_mag";
     [5, 10, _crate, "FirstAidKit", 25],
     [1, 10, _crate, "FirstAidKit", 5],
     [5, 10.7, _crate, _magazine, 10],
-    [5, 0, _crate, _magazine, 1],
+    [5, 100, _crate, _magazine, 100],
+    [5, 0, _crate, _magazine, _unlimited],
+    [1, 0, _crate, _magazine, _unlimited],
+    [5, 0.5, _crate, _magazine, _unlimited],
+    [5, 0, _crate, "HandGrenade", _unlimited],
+    [5, 0, _crate, "FirstAidKit", 25],
+    [5, 0, _crate, "arifle_MX_F", 1],
+    [5, 0, _crate, "V_PlateCarrier1_rgr", 1],
+    [5, 0, _crate, "aio_no_such_class", 1],
+    [5, 0, "kit:efak_ifak_1", _magazine, 1],
+    [5, 0, objNull, _magazine, 1],
+    [5, [0, false], _crate, _magazine, 1],
+    [5, [10, false], _crate, _magazine, 1],
+    [5, [10, false], _crate, "FirstAidKit", 25],
+    [5, [10, "yes"], _crate, _magazine, 1],
+    [5, 2000000, _crate, _magazine, _unlimited],
     [5, -3, _crate, _magazine, 1],
     [5, "10", _crate, _magazine, 1],
     [5, 10, _crate, "HandGrenade", 10],
@@ -407,10 +435,11 @@ private _magazine = "30Rnd_65x39_caseless_mag";
     [5, 10, "kit:efak_ifak_1", _magazine, 1],
     [5, 10, objNull, "FirstAidKit", 5],
     [5, 10, objNull, _magazine, 1]
-] + (_worn apply {[5, 10, _x, "FirstAidKit", 5]}) + (_worn apply {[5, 10, _x, _magazine, 1]}));
+] + (_worn apply {[5, 10, _x, "FirstAidKit", 5]}) + (_worn apply {[5, 10, _x, _magazine, 1]}) + (_worn apply {[5, 0, _x, _magazine, 1]}));
 
 missionNamespace setVariable ["aio_storage_stackMultiplier", _stackSaved];
 missionNamespace setVariable ["aio_storage_crateStack", _crateStackSaved];
+missionNamespace setVariable ["aio_storage_crateStackOn", _crateStackOnSaved];
 deleteVehicle _crate;
 
 // ----- Texts read and written again stay the same -----
@@ -496,7 +525,8 @@ if ((_categoryRules get "categoryIds") isNotEqualTo _wantIds) then {
     ["roundTrip", format ["CATEGORIES ids %1, wanted %2", _categoryRules get "categoryIds", _wantIds]] call _fnc_count;
 };
 
-if (_banditDef isNotEqualTo ["Bandit loot", "\my_mod\ui\bandit_ca.paa"] || {_weaponDef isNotEqualTo ["Arms", ""]}) then {
+// [name, picture, colour]: neither sets a colour.
+if (_banditDef isNotEqualTo ["Bandit loot", "\my_mod\ui\bandit_ca.paa", ""] || {_weaponDef isNotEqualTo ["Arms", "", ""]}) then {
     ["roundTrip", format ["CATEGORIES bandit %1, weapon %2", _banditDef, _weaponDef]] call _fnc_count;
 };
 

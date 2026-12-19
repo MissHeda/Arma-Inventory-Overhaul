@@ -211,6 +211,23 @@ _plan params ["_joins", "_newCounts"];
 private _spots = [];
 private _elsewhere = false;
 
+// More tiles than the holder has cells never find their spots, and are not searched one by one to find that out:
+// a tile of a crate may hold thousands (a stack with no limit, fnc_stackFor) that are a tile each in a vest. The
+// answer is the one the search would give - no spot for them. Not where the grid has no end (the ground, a holder
+// with no compartments), and not forced, where an overflow row is fine.
+private _viewBlocks = _view getOrDefault ["blocks", []];
+private _cellsThere = -1;
+
+if (!_force && {count _newCounts > 64} && {_viewBlocks isNotEqualTo []} && {!(_view getOrDefault ["open", false])}) then {
+    _cellsThere = 0;
+
+    {
+        _cellsThere = _cellsThere + (_x select 0) * (_x select 1);
+    } forEach _viewBlocks;
+};
+
+if (_cellsThere >= 0 && {count _newCounts > _cellsThere}) exitWith {["NoRoom"] call _fnc_bounce};
+
 if (_newCounts isNotEqualTo []) then {
     ([_view, _class, _cell, count _newCounts] call FUNC(findSpots)) params ["_found", "_else"];
 

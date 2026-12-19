@@ -25,15 +25,28 @@
     [1, 10, 5, 0]
 ] call EFUNC(main,addSetting);
 
-// The same for everyone, for the same reason. In a crate, a vehicle or a pile on the ground a class that does not
-// stack by the rules - a magazine, a helmet, a tool - shares a tile with up to this many of its kind (fnc_stackFor);
+// The same for everyone, for the same reason: whether a class that does not stack by the rules - a magazine, a
+// helmet, a tool - shares a tile in a crate, a vehicle or a pile on the ground at all (fnc_stackFor). Off, every
+// magazine and every helmet has a tile of its own there as well, as before 0.7.44. A switch among the numbers, and
+// before the number it switches: the two belong together, in CBA's menu and in the wizard (the topics, aio_main).
+[
+    QGVAR(crateStackOn),
+    "CHECKBOX",
+    [LLSTRING(Setting_CrateStackOn), LLSTRING(Setting_CrateStackOn_Desc)],
+    true
+] call EFUNC(main,addSetting);
+
+// The same for everyone, for the same reason: how many of such a class share a tile there (fnc_stackFor);
 // magazines only with the same rounds (fnc_entryKey), so a partly used one keeps a tile of its own. Never a weapon,
-// a uniform, vest, backpack or kit (KINDS_SINGLE), never in what is worn. 1 is off.
+// a uniform, vest, backpack or kit (KINDS_SINGLE), never in what is worn. 0, the default, is no limit
+// (STACK_UNLIMITED): all of a kind lie on one tile, and since free cells are a crate's only limit
+// (fnc_getMaxLoad) it then takes any number of them - the setting's text says so. 1 is one a tile, which is what
+// the switch above is for.
 [
     QGVAR(crateStack),
     "SLIDER",
     [LLSTRING(Setting_CrateStack), LLSTRING(Setting_CrateStack_Desc)],
-    [1, 50, 10, 0]
+    [0, 100, 0, 0]
 ] call EFUNC(main,addSetting);
 
 // ----- Containers -----

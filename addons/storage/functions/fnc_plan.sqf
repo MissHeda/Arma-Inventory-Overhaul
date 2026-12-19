@@ -21,7 +21,14 @@
  * count for the ones after, so a class that is moved in pieces fills the partial stacks first. A tile that
  * stays in the holder it lies in joins nothing there (it is laid down, not put) and always takes a spot.
  * The stack is the target's own (fnc_stackFor): a tile of 15 from a crate meets a stack of 5 in a vest, so it
- * takes three spots there - all three or the target is passed over, as the put would bounce it.
+ * takes three spots there - all three or the target is passed over, as the put would bounce it. With the
+ * option "partial" a tile that no target takes whole is tried once more, and the first target with room for some of
+ * it takes those: the stacks of its key that are not full and every tile it has a spot for - a tile of two
+ * hundred magazines from a crate fills the six free cells of a vest. That is assigned with the cell [] - the put
+ * goes by the first fit, which is usually but not always the spots the plan kept, so a tile planned after it may
+ * land elsewhere - and with how many go as a fifth part; the rest of the tile stays where it lies: one tile is
+ * one move. An item is assigned once: the first target that takes it ends the search (before 0.7.45 the targets
+ * after it were asked as well, and a tile could be planned into several).
  *
  * Arguments:
  * 0: Items, entries as the window's tiles are - "class", "count", "key", "block", "col", "row", and
@@ -31,13 +38,14 @@
  *    "start"  - [holder, compartment]: that compartment of that target is tried first
  *    "lifted" - items treated as gone from where they lie, as they are dragged away (default: none)
  *    "order"  - "size" (largest first, default) or "given"
+ *    "partial" - a stack that does not go into a target whole goes in as far as there is room (default: false)
  *
  * Return Value:
  * [assigned, left] <ARRAY>
  *   assigned - [[item, holder, root, cell], ...] in the order they were planned; cell is [col, row,
  *              compartment], with [.., width, height, 1] when it lies turned (rot 1, a quarter
  *              clockwise), [] for the ground and for a stack that joins others without a cell of its
- *              own <ARRAY>
+ *              own; with "partial", a fifth part says how many of the tile go when not all of it does <ARRAY>
  *   left     - the items no target had room for <ARRAY>
  *
  * Example:
@@ -51,6 +59,7 @@ params [["_items", [], [[]]], ["_targets", [], [[]]], ["_options", createHashMap
 private _order = _options getOrDefault ["order", "size"];
 private _start = _options getOrDefault ["start", []];
 private _lifted = _options getOrDefault ["lifted", []];
+private _partial = (_options getOrDefault ["partial", false]) isEqualTo true;
 
 if (_items isEqualTo [] || {_targets isEqualTo []}) exitWith {[[], +_items]};
 
@@ -348,118 +357,151 @@ private _left = [];
     private _inside = _item getOrDefault ["container", objNull];
     private _done = false;
 
+    // Whole first, on every target in turn. Only a tile none of them takes whole is tried once more ("partial"), and
+    // then the first target with room takes what it has room for.
     {
-        private _state = [_forEachIndex] call _fnc_state;
-        private _kind = _state select 0;
+        private _part = _x;
 
-        if (_kind isEqualTo "none") then {continue};
+        {
+            private _state = [_forEachIndex] call _fnc_state;
+            private _kind = _state select 0;
 
-        // The ground always has room and needs no cell.
-        if (_kind isEqualTo "ground") exitWith {
-            _assigned pushBack [_item, "ground", (_targets select _forEachIndex) param [1, objNull], []];
-            _done = true;
-        };
+            if (_kind isEqualTo "none") then {continue};
 
-        _state params ["", "_holder", "_root", "", "", "", "_holderIsBackpack", "_rooms"];
-
-        // How many share a tile there: larger in a crate, a vehicle or a pile than in what is worn (fnc_stackFor).
-        private _stackSize = [_holder, _class, _baseStack] call FUNC(stackFor);
-
-        // Not into itself, nor into anything lying in it.
-        if (!isNull _inside && {_holder isEqualTo _inside || {[_holder, _inside] call FUNC(liesIn)}}) then {continue};
-
-        // A backpack never goes into a backpack.
-        if (_isBackpack && {_holderIsBackpack}) then {continue};
-
-        // A stackable tile first fills the stacks of its key that are not full there (what its put does); only
-        // what is left over needs a spot of its own, one tile's worth.
-        private _remaining = (_item getOrDefault ["count", 1]) max 1;
-        private _fills = [];
-        private _itemKey = _item getOrDefault ["key", ""];
-
-        if (_stackSize > 1 && {isNull _inside}) then {
-            if (_itemKey isEqualTo "") then {
-                _itemKey = [_item] call FUNC(entryKey);
+            // The ground always has room and needs no cell.
+            if (_kind isEqualTo "ground") exitWith {
+                _assigned pushBack [_item, "ground", (_targets select _forEachIndex) param [1, objNull], []];
+                _done = true;
             };
 
-            // One that stays in the holder it lies in is laid down there (op placeMany), never put: it joins
-            // nothing and needs a cell of its own.
-            if ((_item getOrDefault ["holder", objNull]) isEqualTo _holder) exitWith {};
+            _state params ["", "_holder", "_root", "", "", "", "_holderIsBackpack", "_rooms"];
 
-            {
-                if (_remaining > 0 && {_x > 0}) then {
-                    private _fill = _remaining min _x;
+            // How many share a tile there: larger in a crate, a vehicle or a pile than in what is worn (fnc_stackFor).
+            private _stackSize = [_holder, _class, _baseStack] call FUNC(stackFor);
 
-                    _fills pushBack [_forEachIndex, _fill];
-                    _remaining = _remaining - _fill;
+            // Not into itself, nor into anything lying in it.
+            if (!isNull _inside && {_holder isEqualTo _inside || {[_holder, _inside] call FUNC(liesIn)}}) then {continue};
+
+            // A backpack never goes into a backpack.
+            if (_isBackpack && {_holderIsBackpack}) then {continue};
+
+            // A stackable tile first fills the stacks of its key that are not full there (what its put does); only
+            // what is left over needs a spot of its own, one tile's worth.
+            private _remaining = (_item getOrDefault ["count", 1]) max 1;
+            private _fills = [];
+            private _itemKey = _item getOrDefault ["key", ""];
+
+            if (_stackSize > 1 && {isNull _inside}) then {
+                if (_itemKey isEqualTo "") then {
+                    _itemKey = [_item] call FUNC(entryKey);
                 };
-            } forEach (_rooms getOrDefault [_itemKey, []]);
-        };
 
-        // The rooms the tile fills are used up, and what opens beyond them is room for what comes after.
-        private _fnc_fill = {
-            if (_fills isEqualTo [] && {_remaining >= _stackSize}) exitWith {};
+                // One that stays in the holder it lies in is laid down there (op placeMany), never put: it joins
+                // nothing and needs a cell of its own.
+                if ((_item getOrDefault ["holder", objNull]) isEqualTo _holder) exitWith {};
 
-            private _list = +(_rooms getOrDefault [_itemKey, []]);
+                {
+                    if (_remaining > 0 && {_x > 0}) then {
+                        private _fill = _remaining min _x;
 
-            {
-                _list set [_x select 0, (_list select (_x select 0)) - (_x select 1)];
-            } forEach _fills;
-
-            if (_stackSize > 1 && {isNull _inside} && {_remaining > 0} && {_remaining < _stackSize}) then {
-                _list pushBack (_stackSize - _remaining);
+                        _fills pushBack [_forEachIndex, _fill];
+                        _remaining = _remaining - _fill;
+                    };
+                } forEach (_rooms getOrDefault [_itemKey, []]);
             };
 
-            _rooms set [_itemKey, _list];
-        };
+            // The rooms the tile fills are used up, and what opens beyond them is room for what comes after.
+            private _fnc_fill = {
+                if (_fills isEqualTo [] && {_remaining >= _stackSize}) exitWith {};
 
-        // All of it fits into stacks that are there: no cell.
-        if (_remaining <= 0) exitWith {
+                private _list = +(_rooms getOrDefault [_itemKey, []]);
+
+                {
+                    _list set [_x select 0, (_list select (_x select 0)) - (_x select 1)];
+                } forEach _fills;
+
+                if (_stackSize > 1 && {isNull _inside} && {_remaining > 0} && {_remaining < _stackSize}) then {
+                    _list pushBack (_stackSize - _remaining);
+                };
+
+                _rooms set [_itemKey, _list];
+            };
+
+            // All of it fits into stacks that are there: no cell.
+            if (_remaining <= 0) exitWith {
+                call _fnc_fill;
+                _assigned pushBack [_item, _holder, _root, []];
+                _done = true;
+            };
+
+            // A count above this holder's stack (a pile that lay in a crate, moved into a vest) opens one tile per stack's
+            // worth, as its put cuts it: a spot for each. The last tile holds what is left of the count. With a stack of
+            // 1 there - ten magazines that shared a tile in a crate - that is a spot for every one of them.
+            private _tiles = 1;
+
+            if ((_stackSize > 1 || {_remaining > 1}) && {isNull _inside}) then {
+                _tiles = (ceil (_remaining / _stackSize)) max 1;
+                _remaining = _remaining - (_tiles - 1) * _stackSize;
+            };
+
+            private _firstBlock = if (_start isNotEqualTo [] && {(_start select 0) isEqualTo _holder}) then {_start param [1, -1]} else {-1};
+            private _cells = [];
+            private _marked = [];
+
+            for "_n" from 1 to _tiles do {
+                private _claim = [_state, _firstBlock, _w, _h, _holes, _turnedHoles, _groups] call _fnc_claim;
+
+                if (_claim isEqualTo []) exitWith {};
+
+                _cells pushBack (_claim select 0);
+                _marked pushBack (_claim select 1);
+            };
+
+            // Not every tile has a spot here. As far as there is room ("partial"): what joins the stacks that are there
+            // and a full tile for every spot found go, the cells stay taken for them, and the rest of the tile stays
+            // where it lies. Never within its own holder - there it is laid down, not put.
+            if (count _cells < _tiles && {_part} && {isNull _inside} && {(_item getOrDefault ["holder", objNull]) isNotEqualTo _holder}) then {
+                private _some = (count _cells) * _stackSize;
+
+                {
+                    _some = _some + (_x select 1);
+                } forEach _fills;
+
+                if (_some > 0) then {
+                    // Only the rooms it fills are used up: the tiles it opens are full.
+                    _remaining = 0;
+                    call _fnc_fill;
+
+                    _assigned pushBack [_item, _holder, _root, [], _some];
+                    _done = true;
+                };
+            };
+
+            if (_done) then {break};
+
+            // Else what was taken for the others is free again, and the next target is tried.
+            if (count _cells < _tiles) then {
+                {
+                    _x call _fnc_unmark;
+                } forEach _marked;
+
+                // The searches started behind cells that are free again.
+                _state set [8, createHashMap];
+
+                continue;
+            };
+
             call _fnc_fill;
-            _assigned pushBack [_item, _holder, _root, []];
+
+            _assigned pushBack [_item, _holder, _root, _cells select 0];
             _done = true;
-        };
 
-        // A count above this holder's stack (a pile that lay in a crate, moved into a vest) opens one tile per stack's
-        // worth, as its put cuts it: a spot for each. The last tile holds what is left of the count. With a stack of
-        // 1 there - ten magazines that shared a tile in a crate - that is a spot for every one of them.
-        private _tiles = 1;
+            // One tile, one target: the targets after this one are not asked.
+            break;
+        } forEach _targets;
 
-        if ((_stackSize > 1 || {_remaining > 1}) && {isNull _inside}) then {
-            _tiles = (ceil (_remaining / _stackSize)) max 1;
-            _remaining = _remaining - (_tiles - 1) * _stackSize;
-        };
-
-        private _firstBlock = if (_start isNotEqualTo [] && {(_start select 0) isEqualTo _holder}) then {_start param [1, -1]} else {-1};
-        private _cells = [];
-        private _marked = [];
-
-        for "_n" from 1 to _tiles do {
-            private _claim = [_state, _firstBlock, _w, _h, _holes, _turnedHoles, _groups] call _fnc_claim;
-
-            if (_claim isEqualTo []) exitWith {};
-
-            _cells pushBack (_claim select 0);
-            _marked pushBack (_claim select 1);
-        };
-
-        // Not every tile has a spot here: what was taken for the others is free again, and the next target is tried.
-        if (count _cells < _tiles) then {
-            {
-                _x call _fnc_unmark;
-            } forEach _marked;
-
-            // The searches started behind cells that are free again.
-            _state set [8, createHashMap];
-
-            continue;
-        };
-
-        call _fnc_fill;
-
-        _assigned pushBack [_item, _holder, _root, _cells select 0];
-        _done = true;
-    } forEach _targets;
+        if (_done) then {break};
+    } forEach ([[false], [false, true]] select _partial);
 
     if (!_done) then {
         _left pushBack _item;
