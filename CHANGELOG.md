@@ -24,6 +24,8 @@ All notable changes to Enhanced Inventory. The format follows [Keep a Changelog]
 - A stack of hundreds dragged or quick-moved onto worn gear no longer lays out one test tile per item to find
   that it does not fit (the window, and the machine that owns the container), and a whole tile of magazines leaves
   its crate in one step instead of one magazine at a time.
+- On a tile one cell wide a count of three or four digits covered the magazine's rounds. They stand above the count
+  now, with their capacity where it fits ("30/30" over "1440"); beside a count of one or two digits nothing changes.
 - A selection moved together was planned into every container that had room for it, not only the first: a tile could
   be sent to the uniform, the vest and the backpack at once, and the extra moves took another stack of the same
   kind along or failed without a word. One tile is one move now.

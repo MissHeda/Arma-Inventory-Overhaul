@@ -393,6 +393,7 @@ if (_hidden) then {
     // count (fnc_drawSlot, fnc_drawCountBackdrop).
     private _stack = [_grid getOrDefault ["container", objNull], _entry get "class", _info getOrDefault ["stack", 1]] call EFUNC(storage,stackFor);
     private _stackW = 0;
+    private _stackBoxH = 0;
 
     if (_stack > 1) then {
         // A stack with no limit (STACK_UNLIMITED: single items in a crate, "Single items per tile" at 0) has no
@@ -435,6 +436,8 @@ if (_hidden) then {
             _stackW = _boxRect select 2;
         };
 
+        _stackBoxH = _boxRect select 3;
+
         private _stackLabel = [
             _display, _parent, _boxRect, _stackText, _stackH, _stackColor, _fontBold, [2, 1] select _noBox, "stack"
         ] call FUNC(uiLabel);
@@ -460,6 +463,19 @@ if (_hidden) then {
     private _roundY = [[0, _cornerY] select _roundBR, [0, _cornerY] select _roundBL] select _leftSide;
     private _room = [_innerW, (_innerW - _stackW - _padX) max (_innerW * 0.25)] select _leftSide;
 
+    // Beside a count of hundreds on a tile one cell wide the rounds have no room left, not even without their
+    // capacity ("30" under "1440"): they stand above the count's box then, over the tile's whole width. Measured
+    // without the slack a pill has around its words - squeezed a little ("30" beside "25") they still read.
+    private _lift = 0;
+
+    if (
+        _leftSide
+        && {(((str _ammo) getTextWidth [_amountFont, _textH]) + SQUARE(_textH * 0.2)) > (_innerW - _stackW - _padX)}
+    ) then {
+        _lift = _stackBoxH + _padY * 0.5;
+        _room = _innerW;
+    };
+
     // Rounds that do not fit with the capacity show on their own.
     private _shortened = false;
 
@@ -475,7 +491,7 @@ if (_hidden) then {
         case "pill": {
             private _pillW = (_amountW + SQUARE(_boxH * 0.5)) max SQUARE(_boxH);
             private _pillX = [_left + _width - _padX - _pillW - _roundX, _left + _padX + _roundX] select _leftSide;
-            private _pill = [_pillX, _bottom - _padY * 0.5 - _boxH - _roundY, _pillW, _boxH];
+            private _pill = [_pillX, _bottom - _padY * 0.5 - _boxH - _roundY - _lift, _pillW, _boxH];
 
             // A square look keeps its count box square, as it keeps everything else.
             private _pillRadius = [0, _boxH / 2] select ((_theme getOrDefault ["radius", 0]) > 0);
@@ -493,7 +509,7 @@ if (_hidden) then {
         case "badge": {
             // Flush with the tile's corner, or sitting on the ammo bar - the left one already.
             private _badgeW = _amountW + SQUARE(_boxH * 0.4);
-            private _badge = [_left + _roundX, ([_bottom - _boxH, _bottom - _padY * 0.5 - _boxH] select (_bottom < _top + _height)) - _roundY, _badgeW, _boxH];
+            private _badge = [_left + _roundX, ([_bottom - _boxH, _bottom - _padY * 0.5 - _boxH] select (_bottom < _top + _height)) - _roundY - _lift, _badgeW, _boxH];
 
             _controls append ([_display, _parent, _badge, _theme getOrDefault ["tileCountBg", [0.84, 0.54, 0.1, 1]], 0] call FUNC(uiPanel));
 
@@ -518,7 +534,7 @@ if (_hidden) then {
 
             private _backdrop = [
                 _display, _parent, _widest, _amountFont, _textH, [_left + _width - _padX - _roundX, _left + _padX + _roundX] select _leftSide,
-                _countBottom - _roundY, _room, _theme, false, _leftSide
+                _countBottom - _roundY - _lift, _room, _theme, false, _leftSide
             ] call FUNC(drawCountBackdrop);
 
             _backdrop params ["_backdropControls", "_backdropRect"];
@@ -527,7 +543,7 @@ if (_hidden) then {
 
             private _label = if (_backdropRect isEqualTo []) then {
                 [
-                    _display, _parent, [_left + _padX, _countBottom - _textH * 1.15, _innerW, _textH * 1.15], _amount, _textH,
+                    _display, _parent, [_left + _padX, _countBottom - _textH * 1.15 - _lift, _innerW, _textH * 1.15], _amount, _textH,
                     _theme getOrDefault ["text", [1, 1, 1, 1]], _amountFont, parseNumber !_leftSide, "ammo"
                 ] call FUNC(uiLabel)
             } else {
