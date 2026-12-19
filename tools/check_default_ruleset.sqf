@@ -525,7 +525,8 @@ if ((_categoryRules get "categoryIds") isNotEqualTo _wantIds) then {
     ["roundTrip", format ["CATEGORIES ids %1, wanted %2", _categoryRules get "categoryIds", _wantIds]] call _fnc_count;
 };
 
-if (_banditDef isNotEqualTo ["Bandit loot", "\my_mod\ui\bandit_ca.paa"] || {_weaponDef isNotEqualTo ["Arms", ""]}) then {
+// [name, picture, colour]: neither sets a colour.
+if (_banditDef isNotEqualTo ["Bandit loot", "\my_mod\ui\bandit_ca.paa", ""] || {_weaponDef isNotEqualTo ["Arms", "", ""]}) then {
     ["roundTrip", format ["CATEGORIES bandit %1, weapon %2", _banditDef, _weaponDef]] call _fnc_count;
 };
 

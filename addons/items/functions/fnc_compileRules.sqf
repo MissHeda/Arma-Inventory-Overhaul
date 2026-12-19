@@ -46,7 +46,7 @@
  *   "cell"        - config mass per grid cell <NUMBER>
  *   "categoryIds" - every category there is: the eight built-in ones (ITEM_GROUPS), then the text's own in the order it
  *                   defines them (fnc_categories) <ARRAY of STRING>
- *   "categoryDefs" - id -> [name, picture] the text gives it, "" for what it does not set (fnc_categoryInfo) <HASHMAP>
+ *   "categoryDefs" - id -> [name, picture, colour] the text gives it, "" for what it does not set (fnc_categoryInfo) <HASHMAP>
  *   "groups"      - group key -> its definitions, each a list of compiled conditions; the key of the
  *                   definition in effect is the group's name, replaced ones are "name#layer" <HASHMAP>
  *   "groupKeys"   - name -> key of the definition in effect <HASHMAP>
