@@ -43,7 +43,7 @@ All notable changes to Enhanced Inventory. The format follows [Keep a Changelog]
   fit are moved ("Moved 3 of 10").
 - A click on a category beside a loot box now also sorts the box, that category first (Suße Phoenix, Discord), so its
   items are on the first page instead of scattered over all of them. Like the Sort button this rearranges the box for
-  everyone looking into it; your own setting "Category buttons sort" (`aio_gui_groupSort`, on by default) turns it
+  everyone looking into it; your own setting "Categories sort to the top" (`aio_gui_groupSort`, on by default) turns it
   back into a plain filter.
 
 ### Fixed

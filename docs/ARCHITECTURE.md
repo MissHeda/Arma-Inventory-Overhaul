@@ -3530,7 +3530,7 @@ out of them (kept once the scenario is saved). The wizard's Import still reads a
 | `aio_gui_lootSide` | LIST | client | `left` | where the loot column opens: `left` of the storage column, which never moves (default), or `right`, at the right edge with the storage column moving in (`fnc_layoutGlass`); read at every build |
 | `aio_gui_showNearby` | CHECKBOX | client | on | nearby piles and crates as boxes in the loot column |
 | `aio_gui_magazineFillBar` | CHECKBOX | client | on | the bar on magazines that are not full |
-| `aio_gui_groupSort` | CHECKBOX | client | on | "Category buttons sort": choosing a category beside a box also sorts the box, that category first (`fnc_setGroup`, the op "sort" with `"<order>|<group>"`); off, a category only hides the rest |
+| `aio_gui_groupSort` | CHECKBOX | client | on | "Categories sort to the top": choosing a category beside a box also sorts the box, that category first (`fnc_setGroup`, the op "sort" with `"<order>|<group>"`); off, a category only hides the rest |
 | `aio_gui_magazineText` | CHECKBOX | client | on | the rounds ("17/30") on magazine tiles; off leaves the bar alone |
 | `aio_gui_soundsWorld` | CHECKBOX | global | on | players nearby hear someone loot |
 | `aio_gui_playerColours` | CHECKBOX | global | on | players may pick their colours with the palette button in the header (`fnc_paletteAllowed`); off hides the button and ignores what players saved (topic Look, `aio_main_topics`) |
