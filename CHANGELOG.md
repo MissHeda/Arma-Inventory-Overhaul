@@ -6,6 +6,9 @@ All notable changes to Enhanced Inventory. The format follows [Keep a Changelog]
 
 ### Fixed
 
+- Antistasi's arms dealer sold nothing into the backpack ("Insufficient cargo space") that would also have fitted into
+  the uniform or vest: the room was counted over all worn containers in turn, and the first one took it. The container
+  chosen in the shop is asked alone now, the Bazaar's check for uniform, vest and backpack too.
 - With Enhanced First Aid Kits or Enhanced Utility Pouches, a kit set to "Use items without unpacking" lends one of
   each of its items to the player while the ACE interaction menu is open and an action of it runs. With the worn
   grids full those items had no cell: after about a second the overflow sweep put up to six of them on the ground,

@@ -36,17 +36,9 @@ if (_target isKindOf "CAManBase") exitWith {
     _fit
 };
 
-// One of a unit's worn containers: what lands in it.
+// One of a unit's worn containers: its own room, however much the others have.
 private _unit = [_target] call EFUNC(storage,rootOf);
 
 if (isNull _unit || {!(_unit isKindOf "CAManBase")} || {!(_target in [uniformContainer _unit, vestContainer _unit, backpackContainer _unit])}) exitWith {-1};
 
-private _fit = 0;
-
-{
-    if ((_x select 0) isEqualTo _target) then {
-        _fit = _fit + (_x select 1);
-    };
-} forEach ([_unit, _class, _most] call EFUNC(storage,addFit));
-
-_fit
+(([_unit, _class, _most, -1, _target] call EFUNC(storage,addFit)) param [0, [objNull, 0]]) select 1
