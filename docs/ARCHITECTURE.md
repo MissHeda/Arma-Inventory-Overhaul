@@ -930,7 +930,7 @@ Never copied, never lost.
     ground and `fnc_queueSweep` no longer delays the due time by it, so a move into a free cell of another worn container still runs
     within a second.
   - *When it waits*: with the setting off it never runs. While `fnc_sweepBusy` - an arsenal is open (`ARSENAL_OPEN`), ACE Arsenal's
-    `LOADOUT_QUIET_FRAMES` after a loadout set (`aio_arsenal_loadoutFrame`), a magazine repack, and with the window open a tile pressed or
+    `LOADOUT_QUIET_FRAMES` after a loadout set (`aio_arsenal_loadoutFrame`), a magazine repack, a kit of Enhanced First Aid Kits lending its items to the ACE menu (`efak_core_staged`, 0.7.46), and with the window open a tile pressed or
     dragged (`aio_gui_press`, `dragging`, `stripDrag`), a move of the window in flight (`inFlight`, `answers`) or in the hands' queue
     (`handQueue`) - it looks again `SWEEP_BUSY` 1 s later (the window's variables are not read while it is closed). For
     `SWAP_HOLD` 60 s after a worn container was swapped (`fnc_wornHeld`, the hold `fnc_requestMigrate` has had since 0.5.19, now one function
