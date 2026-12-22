@@ -2,6 +2,17 @@
 
 All notable changes to Enhanced Inventory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.7.46 - beta
+
+### Fixed
+
+- With Enhanced First Aid Kits or Enhanced Utility Pouches, a kit set to "Use items without unpacking" lends one of
+  each of its items to the player while the ACE interaction menu is open and an action of it runs. With the worn
+  grids full those items had no cell: after about a second the overflow sweep put up to six of them on the ground,
+  and the kit took them for used up and lost them (it fits the report "AFAK keep dropping 5 random items", Dewx; not confirmed as that case). The
+  sweep now waits as long as a kit lends its items (`fnc_sweepBusy` reads `efak_core_staged`); what really has no
+  cell still goes to another worn container or onto the ground afterwards.
+
 ## 0.7.45 - beta
 
 ### Changed
