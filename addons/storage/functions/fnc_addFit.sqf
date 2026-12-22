@@ -15,6 +15,7 @@
  * 1: Class <STRING>
  * 2: How many <NUMBER> (default: 1)
  * 3: Rounds in each magazine, -1 for full ones <NUMBER> (default: -1)
+ * 4: Only this worn container is asked, objNull for all of them <OBJECT> (default: objNull)
  *
  * Return Value:
  * [[container, how many], ...] in the order to add; empty when nothing fits <ARRAY>
@@ -25,7 +26,7 @@
  * Public: No
  */
 
-params [["_unit", objNull, [objNull]], ["_class", "", [""]], ["_count", 1, [0]], ["_rounds", -1, [0]]];
+params [["_unit", objNull, [objNull]], ["_class", "", [""]], ["_count", 1, [0]], ["_rounds", -1, [0]], ["_only", objNull, [objNull]]];
 
 if (isNull _unit || {_class isEqualTo ""} || {_count < 1}) exitWith {[]};
 
@@ -45,6 +46,11 @@ private _fnc_fits = {
 
 private _plan = [];
 private _left = _count;
+private _targets = [_unit, _class] call FUNC(unitTargets);
+
+if (!isNull _only) then {
+    _targets = _targets select {_x isEqualTo _only};
+};
 
 {
     if (_left <= 0) exitWith {};
@@ -78,6 +84,6 @@ private _left = _count;
         _plan pushBack [_box, _fit];
         _left = _left - _fit;
     };
-} forEach ([_unit, _class] call FUNC(unitTargets));
+} forEach _targets;
 
 _plan

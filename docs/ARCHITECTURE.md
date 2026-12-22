@@ -737,7 +737,7 @@ putting in with the cargo commands.
   a script that took the thing from somewhere first (a ground pile, another unit) loses it when the engine says no. The things go
   into the unit's worn containers with the cargo commands: `fnc_unitTargets [unit, class]` orders the uniform, vest and backpack
   the unit has (those with a compartment that is a slot for the class's categories - `grid=2x2:ammo` - first, then the rest, each in
-  the order uniform, vest, backpack), `fnc_addFit [unit, class, count, rounds]` works out per container how many its grid takes
+  the order uniform, vest, backpack), `fnc_addFit [unit, class, count, rounds, only this container]` works out per container how many its grid takes
   (`fnc_hasRoom`: the stacks of the key first, a backpack never into a backpack; found by halving, a few layouts however many are
   asked for) and `fnc_addNew` adds that many, counted before and after (`fnc_countClass`). What no container has room for is not
   added - never into a weapon, never onto the ground - and is the difference between the count asked for and the number returned.
